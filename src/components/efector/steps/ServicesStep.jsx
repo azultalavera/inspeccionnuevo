@@ -16,7 +16,23 @@ import {
   Grid,
   Chip,
   Divider,
+  FormControlLabel,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Autocomplete,
 } from "@mui/material";
+
+// Listado mock de centros de diálisis habilitados
+const CENTROS_DIALISIS = [
+  "CENTRO DE DIÁLISIS ABC",
+  "CENTRO DE DIÁLISIS BCD",
+  "CENTRO DE DIÁLISIS CDE",
+  "CENTRO DE DIÁLISIS DEL SUR",
+  "CENTRO DE DIÁLISIS NORTE",
+  "INSTITUTO NEFROLÓGICO CENTRAL",
+];
 
 import {
   Search as SearchIcon,
@@ -108,6 +124,47 @@ const ServicesStep = ({
   const [anexoI, setAnexoI] = useState([]);
   const [validationErrors, setValidationErrors] = useState([]);
   const [isReviewed, setIsReviewed] = useState(false);
+
+  // Modal de tercerizado
+  const [tercerizadoModal, setTercerizadoModal] = useState({ open: false, serviceName: null });
+  const [centroSeleccionado, setCentroSeleccionado] = useState(null);
+
+  const handleToggleTercerizado = (name, checked) => {
+    if (checked) {
+      setSelectedServices((prev) => ({
+        ...prev,
+        [name]: { ...prev[name], thirdParty: true },
+      }));
+      setCentroSeleccionado(selectedServices[name]?.centro || null);
+      setTercerizadoModal({ open: true, serviceName: name });
+    } else {
+      setSelectedServices((prev) => ({
+        ...prev,
+        [name]: { ...prev[name], thirdParty: false, centro: null },
+      }));
+    }
+  };
+
+  const handleCancelTercerizado = () => {
+    const name = tercerizadoModal.serviceName;
+    setSelectedServices((prev) =>
+      prev[name]
+        ? { ...prev, [name]: { ...prev[name], thirdParty: false, centro: null } }
+        : prev,
+    );
+    setTercerizadoModal({ open: false, serviceName: null });
+    setCentroSeleccionado(null);
+  };
+
+  const handleAcceptTercerizado = () => {
+    const name = tercerizadoModal.serviceName;
+    setSelectedServices((prev) => ({
+      ...prev,
+      [name]: { ...prev[name], thirdParty: true, centro: centroSeleccionado },
+    }));
+    setTercerizadoModal({ open: false, serviceName: null });
+    setCentroSeleccionado(null);
+  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -207,6 +264,10 @@ const ServicesStep = ({
 
     return categories.filter((c) => c.items.length > 0);
   }, [selectedServices, infraSelection, masterData]);
+
+  const tercerizados = Object.entries(selectedServices).filter(
+    ([_, data]) => data?.thirdParty && data?.centro,
+  );
 
   const currentCategory = [
     "SERVICIO",
@@ -478,6 +539,25 @@ const ServicesStep = ({
                               >
                                 {item.nombre}
                               </Typography>
+                              {activeTab === 1 && isSelected && (
+                                <FormControlLabel
+                                  sx={{ ml: 1, mr: 0, flexShrink: 0 }}
+                                  control={
+                                    <Switch
+                                      size="small"
+                                      checked={!!selectedServices[item.nombre]?.thirdParty}
+                                      onChange={(e) =>
+                                        handleToggleTercerizado(item.nombre, e.target.checked)
+                                      }
+                                    />
+                                  }
+                                  label={
+                                    <Typography sx={{ fontSize: "0.65rem" }}>
+                                      Tercerizado
+                                    </Typography>
+                                  }
+                                />
+                              )}
                             </Box>
                             {activeTab >= 3 && (
                               <QuantitySelector
@@ -600,6 +680,65 @@ const ServicesStep = ({
             </Box>
           </Paper>
 
+          {/* RESUMEN DE ESTABLECIMIENTOS TERCERIZADOS */}
+          <Paper
+            elevation={0}
+            sx={{
+              border: "2px solid #005596",
+              borderRadius: "4px",
+              overflow: "hidden",
+              bgcolor: "white",
+            }}
+          >
+            <Box sx={{ p: 1.5, backgroundColor: "#005596", color: "white" }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: "bold" }}>
+                RESUMEN DE ESTABLECIMIENTOS TERCERIZADOS
+              </Typography>
+            </Box>
+            <Box sx={{ p: 1, maxHeight: "250px", overflowY: "auto" }}>
+              {tercerizados.length === 0 ? (
+                <Typography
+                  variant="caption"
+                  sx={{ p: 2, display: "block", textAlign: "center", color: "#999" }}
+                >
+                  No hay establecimientos tercerizados
+                </Typography>
+              ) : (
+                <Stack spacing={1}>
+                  {tercerizados.map(([name, data]) => (
+                    <Box
+                      key={name}
+                      sx={{
+                        p: "6px 8px",
+                        borderRadius: "4px",
+                        border: "1px solid #ccc",
+                      }}
+                    >
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          display: "block",
+                          fontWeight: "bold",
+                          color: "#005596",
+                          textTransform: "uppercase",
+                          fontSize: "0.65rem",
+                        }}
+                      >
+                        {name}
+                      </Typography>
+                      <Typography
+                        variant="caption"
+                        sx={{ display: "block", fontSize: "0.68rem", color: "#333" }}
+                      >
+                        {data.centro}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Stack>
+              )}
+            </Box>
+          </Paper>
+
           {/* PANEL DE REVISIÓN */}
           <Paper
             elevation={0}
@@ -685,6 +824,48 @@ const ServicesStep = ({
           </Paper>
         </Box>
       </Box>
+
+      <Dialog
+        open={tercerizadoModal.open}
+        onClose={handleCancelTercerizado}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle sx={{ fontWeight: "bold", color: "#005596" }}>
+          Asociar centro de diálisis tercerizado
+        </DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" sx={{ mb: 2, mt: 1 }}>
+            Ingrese el centro de diálisis tercerizado que brinda el servicio de diálisis
+          </Typography>
+          <Autocomplete
+            options={CENTROS_DIALISIS}
+            value={centroSeleccionado}
+            onChange={(e, val) => setCentroSeleccionado(val)}
+            noOptionsText="No se encontraron centros"
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                size="small"
+                placeholder="Buscar centro habilitado..."
+              />
+            )}
+          />
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button onClick={handleCancelTercerizado} color="inherit">
+            Cancelar
+          </Button>
+          <Button
+            variant="contained"
+            onClick={handleAcceptTercerizado}
+            disabled={!centroSeleccionado}
+            sx={{ bgcolor: "#005596" }}
+          >
+            Aceptar
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };
