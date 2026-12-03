@@ -26,8 +26,12 @@ import {
   InputLabel,
   Select,
   MenuItem,
+  Tabs,
+  Tab,
 } from "@mui/material";
 import { TIPOS_EQUIPOS_DATABASE } from "../../../data/tiposEquiposData";
+import ImportarEquipamientos from "./importacionEquipamientos/ImportarEquipamientos";
+import { construirContexto, normalizar } from "./importacionEquipamientos/excelEquipamientos";
 import {
   Edit as EditIcon,
   Add as AddIcon,
@@ -92,7 +96,13 @@ const EquipamientosLabV3 = ({
   equiposCargados = [],
   setEquiposCargados,
   onValidationChange,
+  readOnly = false,
+  numeroTramite,
+  ultimoGuardado,
 }) => {
+  const [pestana, setPestana] = useState(0); // 0 = CARGA MANUAL, 1 = IMPORTAR ARCHIVO
+  const [hayCambiosSinGuardar, setHayCambiosSinGuardar] = useState(false);
+  const [requisitosListos, setRequisitosListos] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
   const [openModal, setOpenModal] = useState(false);
   const [isExtraMode, setIsExtraMode] = useState(false);
@@ -130,11 +140,30 @@ const EquipamientosLabV3 = ({
       .concat("OTRO");
   }, [requisitosDB, todosLosEquiposDB, activeIdx, serviceNames]);
 
+  // Al presionar GUARDAR en el formulario, ya no hay cambios pendientes
+  useEffect(() => {
+    if (ultimoGuardado) setHayCambiosSinGuardar(false);
+  }, [ultimoGuardado]);
+
+  // Cambios hechos desde la carga manual (marcan "cambios sin guardar")
+  const setEquiposManual = (actualizar) => {
+    setHayCambiosSinGuardar(true);
+    setEquiposCargados(actualizar);
+  };
+
   useEffect(() => {
     const fetchEquipamientos = async () => {
       try {
-        const res = await fetch("http://localhost:3001/equipamientos");
-        const data = await res.json();
+        // Si json-server no está levantado, se usan los requisitos de masterDb.json
+        let data;
+        try {
+          const res = await fetch("http://localhost:3001/equipamientos");
+          data = await res.json();
+          if (!Array.isArray(data)) throw new Error("Respuesta sin equipamientos");
+        } catch {
+          const db = await import("../../../data/masterDb.json");
+          data = (db.default ?? db).equipamientos;
+        }
 
         const nombresTotales = [
           ...new Set(data.map((item) => item.equipamiento)),
@@ -169,6 +198,7 @@ const EquipamientosLabV3 = ({
             return { ...eq, cantidadFinalCalculada: totalNecesario };
           });
         setRequisitosDB(calculados);
+        setRequisitosListos(true);
       } catch (err) {
         console.error(err);
       }
@@ -246,7 +276,7 @@ const EquipamientosLabV3 = ({
   };
 
   const addOneExistencia = (req, subIndex) => {
-    setEquiposCargados((prev) => [
+    setEquiposManual((prev) => [
       ...prev,
       {
         id: req.id,
@@ -266,7 +296,7 @@ const EquipamientosLabV3 = ({
   };
 
   const removeOneExistencia = (req) => {
-    setEquiposCargados((prev) => {
+    setEquiposManual((prev) => {
       const copy = [...prev];
       for (let i = copy.length - 1; i >= 0; i--) {
         if (copy[i].id === req.id && copy[i].origen === req.origen) {
@@ -371,7 +401,21 @@ const EquipamientosLabV3 = ({
       }
     }
 
-    setEquiposCargados((prev) => {
+    // El número de serie no se repite dentro del trámite (criterio 4.6 de la HU)
+    if (!form.soloExistencia && form.serie?.trim()) {
+      const repetida = equiposCargados.some(
+        (c) =>
+          !(c.id === form.id && c.subId === form.subId) &&
+          c.marca !== "SÓLO EXISTENCIA" &&
+          normalizar(c.serie) === normalizar(form.serie),
+      );
+      if (repetida) {
+        alert("Ya existe un equipo con el mismo número de serie");
+        return;
+      }
+    }
+
+    setEquiposManual((prev) => {
       const sinEste = prev.filter(
         (c) => !(c.id === form.id && c.subId === form.subId),
       );
@@ -392,7 +436,7 @@ const EquipamientosLabV3 = ({
   };
 
   const handleLimpiarFila = (id, subId) => {
-    setEquiposCargados((prev) =>
+    setEquiposManual((prev) =>
       prev.map((c) =>
         c.id === id && c.subId === subId
           ? { ...c, marca: "", modelo: "", serie: "" }
@@ -441,6 +485,19 @@ const EquipamientosLabV3 = ({
     });
   }, [requisitosDB, serviceNames, activeIdx, equiposCargados]);
 
+  const contextoImportacion = useMemo(
+    () =>
+      construirContexto({
+        serviceNames,
+        selectedServices,
+        infraSelection,
+        requisitos: requisitosDB,
+        catalogoDB: todosLosEquiposFullDB,
+        numeroTramite,
+      }),
+    [serviceNames, selectedServices, infraSelection, requisitosDB, todosLosEquiposFullDB, numeroTramite],
+  );
+
   return (
     <Box sx={{ p: 1.5, display: "flex", flexDirection: "column", gap: 1 }}>
       <Typography
@@ -450,6 +507,35 @@ const EquipamientosLabV3 = ({
         EQUIPAMIENTOS
       </Typography>
 
+      {!readOnly && (
+        <Tabs
+          value={pestana}
+          onChange={(_, v) => setPestana(v)}
+          sx={{
+            minHeight: 40,
+            borderBottom: "1px solid #e2e8f0",
+            mb: 1,
+            "& .MuiTab-root": { minHeight: 40, fontWeight: "bold", fontSize: "0.8rem" },
+          }}
+        >
+          <Tab label="CARGA MANUAL" />
+          <Tab label="IMPORTAR ARCHIVO" />
+        </Tabs>
+      )}
+
+      {pestana === 1 && !readOnly && (
+        <ImportarEquipamientos
+          contexto={contextoImportacion}
+          equiposCargados={equiposCargados}
+          requisitosListos={requisitosListos}
+          hayCambiosSinGuardar={hayCambiosSinGuardar}
+          onGuardarPendientes={() => setHayCambiosSinGuardar(false)}
+          onImportado={(nuevos) => setEquiposCargados(nuevos)}
+          onIrACargaManual={() => setPestana(0)}
+        />
+      )}
+
+      {pestana === 0 && (
       <Box sx={{ display: "flex", gap: 2 }}>
         {/* PANEL LATERAL ORIGENES */}
         <Paper
@@ -783,6 +869,8 @@ const EquipamientosLabV3 = ({
                                     <TableCell>MARCA</TableCell>
                                     <TableCell>MODELO</TableCell>
                                     <TableCell>SERIE</TableCell>
+                                    <TableCell>CONDICIÓN</TableCell>
+                                    <TableCell>N° PM</TableCell>
                                     <TableCell align="center">
                                       ACCIONES
                                     </TableCell>
@@ -802,6 +890,14 @@ const EquipamientosLabV3 = ({
                                         }}
                                       >
                                         #{uIdx + 1}
+                                        {unit.isExtra && (
+                                          <Chip
+                                            label="Extra"
+                                            size="small"
+                                            variant="outlined"
+                                            sx={{ ml: 1, height: 18, fontSize: "0.65rem", color: "#0B85C4", borderColor: "#0B85C4" }}
+                                          />
+                                        )}
                                       </TableCell>
                                       <TableCell sx={{ fontSize: "0.75rem" }}>
                                         {unit.marca}
@@ -811,6 +907,12 @@ const EquipamientosLabV3 = ({
                                       </TableCell>
                                       <TableCell sx={{ fontSize: "0.75rem" }}>
                                         {unit.serie}
+                                      </TableCell>
+                                      <TableCell sx={{ fontSize: "0.75rem" }}>
+                                        {unit.condicion || "-"}
+                                      </TableCell>
+                                      <TableCell sx={{ fontSize: "0.75rem" }}>
+                                        {unit.numeroPM || "-"}
                                       </TableCell>
                                       <TableCell align="center">
                                         <Stack
@@ -842,7 +944,7 @@ const EquipamientosLabV3 = ({
                                             size="small"
                                             onClick={() =>
                                               unit.isExtra
-                                                ? setEquiposCargados((prev) =>
+                                                ? setEquiposManual((prev) =>
                                                   prev.filter(
                                                     (c) =>
                                                       !(
@@ -886,7 +988,7 @@ const EquipamientosLabV3 = ({
                                         >
                                           Pendiente de carga
                                         </TableCell>
-                                        <TableCell colSpan={3} />
+                                        <TableCell colSpan={5} />
                                         <TableCell align="center">
                                           {req.soloExistencia ? (
                                             <Stack
@@ -935,7 +1037,7 @@ const EquipamientosLabV3 = ({
                                                         serie: "-",
                                                         isExtra: false,
                                                       }));
-                                                      setEquiposCargados(
+                                                      setEquiposManual(
                                                         (prev) => [
                                                           ...prev,
                                                           ...nuevos,
@@ -984,7 +1086,7 @@ const EquipamientosLabV3 = ({
                                       >
                                         Opcional
                                       </TableCell>
-                                      <TableCell colSpan={3} />
+                                      <TableCell colSpan={5} />
                                       <TableCell align="center">
                                         <IconButton
                                           size="small"
@@ -1035,6 +1137,7 @@ const EquipamientosLabV3 = ({
           </Box>
         </TableContainer>
       </Box>
+      )}
 
       {/* MODAL */}
       <Modal open={openModal} onClose={() => setOpenModal(false)}>
@@ -1454,6 +1557,32 @@ const EquipamientosLabV3 = ({
                       onChange={(e) =>
                         setForm({ ...form, serie: e.target.value.toUpperCase() })
                       }
+                    />
+                    <FormControl
+                      variant="standard"
+                      fullWidth
+                      disabled={!canEditFields || isSoloExistencia}
+                    >
+                      <InputLabel>Condición</InputLabel>
+                      <Select
+                        value={isSoloExistencia ? "" : form.condicion || "Propio"}
+                        onChange={(e) => setForm({ ...form, condicion: e.target.value })}
+                      >
+                        <MenuItem value="Propio">Propio</MenuItem>
+                        <MenuItem value="Tercerizado">Tercerizado</MenuItem>
+                      </Select>
+                    </FormControl>
+                    <TextField
+                      label="Número de PM"
+                      fullWidth
+                      variant="standard"
+                      disabled={!canEditFields || isSoloExistencia}
+                      value={isSoloExistencia ? "" : form.numeroPM}
+                      helperText="Opcional. Máximo 6 caracteres alfanuméricos."
+                      onChange={(e) => {
+                        const val = e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+                        if (val.length <= 6) setForm({ ...form, numeroPM: val });
+                      }}
                     />
                   </>
                 );

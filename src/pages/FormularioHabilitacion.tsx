@@ -231,7 +231,10 @@ export default function FormularioHabilitacion() {
     }
   };
 
+  const [ultimoGuardado, setUltimoGuardado] = useState(0);
+
   const handleGuardarBorrador = () => {
+    setUltimoGuardado(Date.now());
     alert("✓ Borrador de trámite guardado exitosamente.");
   };
 
@@ -602,6 +605,8 @@ export default function FormularioHabilitacion() {
                   equiposCargados,
                   setEquiposCargados,
                   onValidationChange: () => {},
+                  numeroTramite: tramite.nroTramite,
+                  ultimoGuardado,
                 })}
               </Box>
             )}
