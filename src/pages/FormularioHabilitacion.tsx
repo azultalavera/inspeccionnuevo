@@ -21,6 +21,7 @@ import {
   TableHead,
   TableRow,
   IconButton,
+  Tooltip,
 } from "@mui/material";
 import {
   Map as MapIcon,
@@ -43,6 +44,7 @@ import {
 
 import { useApp } from "../context/AppContext";
 import { DEFAULT_EFECTOR_DATA } from "../data/masterConfig";
+import { useBorradorImportacion } from "../components/efector/steps/importacionEquipamientos/useBorradorImportacion";
 import ServicesStep from "../components/efector/steps/ServicesStep";
 import RRHHStep from "../components/efector/steps/RRHHStep";
 import JefeServicioStep from "../components/efector/steps/JefeServicioStep";
@@ -129,6 +131,9 @@ export default function FormularioHabilitacion() {
   }, [tramites, id]);
 
   const [activeStep, setActiveStep] = useState(0);
+  const borradorArchivo = useBorradorImportacion(tramite.id);
+  const [serviciosValidos, setServiciosValidos] = useState(false);
+  const [equiposValidos, setEquiposValidos] = useState(false);
   const [viewerFile, setViewerFile] = useState<{ name: string; url: string } | null>(null);
 
   // ─── Estados Editables del Trámite ──────────────────────────────────────────
@@ -162,11 +167,12 @@ export default function FormularioHabilitacion() {
     if (saved) {
       try {
         const arr = JSON.parse(saved);
-        if (Array.isArray(arr) && arr.length > 0) {
+        if (Array.isArray(arr)) {
           const obj: Record<string, { thirdParty: boolean }> = {};
           arr.forEach((k: string) => { obj[k] = { thirdParty: false }; });
           return obj;
         }
+        if (arr && typeof arr === "object") return arr;
       } catch (e) {}
     }
     const defaultServices: Record<string, { thirdParty: boolean }> = {};
@@ -211,8 +217,7 @@ export default function FormularioHabilitacion() {
   // Persistencia en LocalStorage
   useEffect(() => {
     if (!tramite.id) return;
-    const activeServicesList = Object.keys(selectedServices).filter((k) => !!selectedServices[k]);
-    localStorage.setItem(`efector_servicios_${tramite.id}`, JSON.stringify(activeServicesList));
+    localStorage.setItem(`efector_servicios_${tramite.id}`, JSON.stringify(selectedServices));
     localStorage.setItem(`efector_infra_${tramite.id}`, JSON.stringify(infraSelection));
     localStorage.setItem(`efector_equipos_${tramite.id}`, JSON.stringify(equiposCargados));
     localStorage.setItem(`efector_rrhh_${tramite.id}`, JSON.stringify(rrhhCargado));
@@ -220,6 +225,7 @@ export default function FormularioHabilitacion() {
   }, [selectedServices, infraSelection, equiposCargados, rrhhCargado, jefesCargados, tramite.id]);
 
   const handleNext = () => {
+    if ((activeStep === 3 && !serviciosValidos) || (activeStep === 6 && !equiposValidos)) return;
     if (activeStep < STEPS.length - 1) {
       setActiveStep(activeStep + 1);
     }
@@ -231,14 +237,37 @@ export default function FormularioHabilitacion() {
     }
   };
 
+  const navegarPaso = (index: number) => {
+    if (index > 3 && !serviciosValidos) {
+      setActiveStep(3);
+      alert("Antes de continuar, revise los datos obligatorios del paso Servicios.");
+      return;
+    }
+    if (index > 6 && !equiposValidos) {
+      setActiveStep(6);
+      alert("No puede avanzar: hay equipos obligatorios incompletos. Abra 'Ver qué falta y en qué origen'.");
+      return;
+    }
+    setActiveStep(index);
+  };
+
   const [ultimoGuardado, setUltimoGuardado] = useState(0);
 
-  const handleGuardarBorrador = () => {
-    setUltimoGuardado(Date.now());
-    alert("✓ Borrador de trámite guardado exitosamente.");
+  const handleGuardarBorrador = async () => {
+    try {
+      await borradorArchivo.guardar();
+      setUltimoGuardado(Date.now());
+      alert(borradorArchivo.estado.archivo
+        ? "✓ Borrador guardado. El archivo seleccionado y el trabajo de importación quedaron conservados."
+        : "✓ Borrador de trámite guardado exitosamente.");
+    } catch (error) {
+      alert("No se pudo guardar el archivo del borrador. El archivo guardado anteriormente se conserva. Vuelva a intentarlo antes de salir.");
+    }
   };
 
   const handleFinalizarYPresentar = () => {
+    if (!serviciosValidos) { navegarPaso(7); return; }
+    if (!equiposValidos) { navegarPaso(7); return; }
     alert("✓ Trámite de Habilitación presentado exitosamente ante el Ministerio de Salud. El expediente ha sido ingresado para evaluación técnica.");
     navigate("/efector/bandeja");
   };
@@ -361,7 +390,7 @@ export default function FormularioHabilitacion() {
                   <StepLabel
                     slots={{
                       stepIcon: (props) => (
-                        <StepIconCustom {...props} icon={step.icon} onClick={() => setActiveStep(index)} />
+                        <StepIconCustom {...props} icon={step.icon} onClick={() => navegarPaso(index)} />
                       ),
                     }}
                   >
@@ -568,7 +597,11 @@ export default function FormularioHabilitacion() {
                   setSelectedServices={setSelectedServices}
                   infraSelection={infraSelection}
                   setInfraSelection={setInfraSelection}
-                  onValidationChange={() => {}}
+                  onValidationChange={setServiciosValidos}
+                  tipologia={tipologia}
+                  equiposCargados={equiposCargados}
+                  rrhhCargado={rrhhCargado}
+                  jefesCargados={jefesCargados}
                 />
               </Box>
             )}
@@ -604,9 +637,16 @@ export default function FormularioHabilitacion() {
                   infraSelection,
                   equiposCargados,
                   setEquiposCargados,
-                  onValidationChange: () => {},
+                  onValidationChange: setEquiposValidos,
+                  tipologia,
                   numeroTramite: tramite.nroTramite,
+                  idTramite: tramite.id,
                   ultimoGuardado,
+                  borradorImportacion: borradorArchivo.estado,
+                  onActualizarBorradorImportacion: borradorArchivo.actualizar,
+                  recuperandoBorrador: borradorArchivo.cargando,
+                  errorBorrador: borradorArchivo.error,
+                  guardandoBorrador: borradorArchivo.guardando,
                 })}
               </Box>
             )}
@@ -690,20 +730,26 @@ export default function FormularioHabilitacion() {
                 variant="outlined"
                 startIcon={<SaveIcon />}
                 onClick={handleGuardarBorrador}
+                disabled={borradorArchivo.cargando || borradorArchivo.guardando || borradorArchivo.estado.procesandoImportacion}
                 sx={{ fontWeight: "bold", textTransform: "none" }}
               >
-                GUARDAR BORRADOR
+                {borradorArchivo.guardando ? "GUARDANDO…" : "GUARDAR BORRADOR"}
               </Button>
 
               {activeStep < STEPS.length - 1 ? (
+                <Tooltip title={activeStep === 3 && !serviciosValidos ? "Debe realizar la revisión exitosa para continuar" : activeStep === 6 && !equiposValidos ? "Debe completar la carga de todos los equipos requeridos" : ""}>
+                <span>
                 <Button
                   variant="contained"
                   endIcon={<SendIcon />}
                   onClick={handleNext}
+                  disabled={(activeStep === 3 && !serviciosValidos) || (activeStep === 6 && !equiposValidos)}
                   sx={{ backgroundColor: "#29b6f6", fontWeight: "bold", textTransform: "none", "&:hover": { backgroundColor: "#0288d1" } }}
                 >
                   SIGUIENTE
                 </Button>
+                </span>
+                </Tooltip>
               ) : (
                 <Button
                   variant="contained"

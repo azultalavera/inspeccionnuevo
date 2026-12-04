@@ -2,6 +2,7 @@
 // Genera el Excel informativo, la plantilla precargada y el archivo de registros
 // con error, y procesa el archivo que sube el Efector.
 // Las reglas siguen el "Informe - Propuesta de importación de equipamientos" (secciones 4.4 a 4.8).
+import { validarDatosUnidad } from "../validacionEquipamiento.js";
 
 export const LIMITES = {
   maxBytes: 5 * 1024 * 1024,
@@ -118,14 +119,23 @@ export const construirContexto = ({
   requisitos = [],
   catalogoDB = [],
   numeroTramite,
+  idTramite,
+  origenesDetalle = [],
+  permiteEditar = true,
+  reimportaciones = {},
 }) => {
   const origenes = serviceNames.map((nombre) => {
     const esServicio = !!selectedServices[nombre];
     const cantidad = parseInt(infraSelection[nombre], 10);
+    const detalle = origenesDetalle.find((o) => o.clave === nombre);
     return {
-      nombre,
-      tipo: esServicio ? "SERVICIO" : "SALA, CAMA O CONSULTORIO",
+      id: detalle?.id || nombre,
+      clave: nombre,
+      nombre: detalle?.nombre || nombre,
+      tipo: detalle?.tipo || (esServicio ? "SERVICIO" : "SALA, CAMA O CONSULTORIO"),
       cantidad: Number.isFinite(cantidad) && cantidad > 0 ? cantidad : 1,
+      tercerizado: !!selectedServices[nombre]?.thirdParty,
+      centro: selectedServices[nombre]?.centro || null,
       requisitos: requisitos
         .filter((r) => normalizar(r.origen) === normalizar(nombre))
         .map((r) => ({ ...r, cantidadRequerida: r.cantidadFinalCalculada || 0 })),
@@ -141,12 +151,37 @@ export const construirContexto = ({
   });
   const catalogo = [...vistos.values()].sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
 
-  const idsRequisitos = new Set(origenes.flatMap((o) => o.requisitos.map((r) => r.id)));
+  const idsRequisitos = new Set(origenes.flatMap((o) => o.requisitos.flatMap((r) => r.idsEquivalentes || [r.id])));
 
-  return { origenes, catalogo, idsRequisitos, numeroTramite };
+  return { origenes, catalogo, idsRequisitos, numeroTramite, idTramite, permiteEditar, reimportaciones };
 };
 
-const buscarOrigen = (ctx, texto) => ctx.origenes.find((o) => normalizar(o.nombre) === normalizar(texto));
+const buscarOrigen = (ctx, texto) => ctx.origenes.find((o) => [o.nombre, o.clave].some((n) => normalizar(n) === normalizar(texto)));
+const mismoOrigen = (ctx, a, b) => {
+  const uno = buscarOrigen(ctx, a), dos = buscarOrigen(ctx, b);
+  return uno && dos ? uno.id === dos.id : normalizar(a) === normalizar(b);
+};
+
+// Huella de consistencia (no es un mecanismo de autorización). Se mantiene corta
+// para no superar el límite de texto de una celda con inventarios grandes.
+const huella = (texto) => {
+  let a = 2166136261, b = 2246822507;
+  for (let i = 0; i < texto.length; i++) {
+    a = Math.imul(a ^ texto.charCodeAt(i), 16777619);
+    b = Math.imul(b ^ texto.charCodeAt(i), 3266489909);
+  }
+  return [a, b].map((n) => (n >>> 0).toString(16).padStart(8, "0")).join("");
+};
+export const revisionServicios = (ctx) => huella(JSON.stringify(ctx.origenes.map((o) => ({
+  id: o.id, nombre: o.nombre, tipo: o.tipo, cantidad: o.cantidad,
+  tercerizado: o.tercerizado, centro: o.centro,
+  requisitos: o.requisitos.map((r) => [r.id, r.equipamiento, r.tipoRegla, r.base, r.cantidadMinima, r.cantidadRequerida, !!r.soloExistencia]).sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
+})).sort((a, b) => String(a.id).localeCompare(String(b.id)))));
+export const revisionInventario = (equipos = []) => huella(JSON.stringify(equipos.map((u) =>
+  [u.id, u.subId, u.origen, u.equipamiento, u.marca, u.modelo, u.serie, u.condicion, u.numeroPM, !!u.soloExistencia, u.actualQty ?? null]
+    .map((v) => v ?? "")).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))));
+const perteneceAlRequisito = (ctx, unidad, requisito) => mismoOrigen(ctx, unidad.origen, requisito.origen)
+  && normalizar(unidad.equipamiento) === normalizar(requisito.equipamiento);
 const buscarTipo = (ctx, texto) => ctx.catalogo.find((t) => normalizar(t.nombre) === normalizar(texto));
 // Si el mismo equipo está requerido más de una vez en el origen, se usa el primero con unidades pendientes.
 const buscarRequisito = (origen, nombreEquipo, cargados) => {
@@ -161,8 +196,8 @@ const buscarRequisito = (origen, nombreEquipo, cargados) => {
 const unidadesExtra = (cargados, ctx, origenNombre, nombreEquipo) =>
   cargados.filter(
     (c) =>
-      !ctx.idsRequisitos.has(c.id) &&
-      normalizar(c.origen) === normalizar(origenNombre) &&
+      !ctx.origenes.some((o) => o.requisitos.some((r) => perteneceAlRequisito(ctx, c, r))) &&
+      mismoOrigen(ctx, c.origen, origenNombre) &&
       normalizar(c.equipamiento) === normalizar(nombreEquipo),
   );
 
@@ -180,7 +215,7 @@ export const filasPrecargadas = (ctx, equiposCargados) => {
 
   ctx.origenes.forEach((origen) => {
     origen.requisitos.forEach((req) => {
-      const unidades = equiposCargados.filter((c) => c.id === req.id && unidadConDatos(c));
+      const unidades = equiposCargados.filter((c) => perteneceAlRequisito(ctx, c, req) && unidadConDatos(c));
       if (req.soloExistencia) {
         se.push({
           origen: origen.nombre,
@@ -215,7 +250,7 @@ export const filasPrecargadas = (ctx, equiposCargados) => {
 
     // Equipos extra ya cargados en este origen
     const extras = equiposCargados.filter(
-      (c) => !ctx.idsRequisitos.has(c.id) && normalizar(c.origen) === normalizar(origen.nombre) && unidadConDatos(c),
+      (c) => !origen.requisitos.some((r) => perteneceAlRequisito(ctx, c, r)) && mismoOrigen(ctx, c.origen, origen.nombre) && unidadConDatos(c),
     );
     const gruposSE = new Map();
     extras.forEach((u) => {
@@ -327,6 +362,8 @@ export const generarInformativo = async (ctx) => {
       { header: "BASE", key: "base", width: 8 },
       { header: "MÍNIMO", key: "minimo", width: 10 },
       { header: "CANTIDAD REQUERIDA", key: "requerida", width: 14 },
+      { header: "INFRAESTRUCTURA DE BASE", key: "infraestructura", width: 40 },
+      { header: "CANTIDAD DE BASE", key: "cantidadBase", width: 18 },
     ],
     ctx.origenes.flatMap((o) =>
       o.requisitos.map((r) => ({
@@ -336,7 +373,9 @@ export const generarInformativo = async (ctx) => {
         regla: reglas[r.tipoRegla] || r.tipoRegla || "ÚNICO",
         base: r.tipoRegla === "PROPORCIONAL" ? r.base : "-",
         minimo: r.cantidadMinima,
-        requerida: r.cantidadRequerida,
+        requerida: r.errorCalculo || r.cantidadRequerida,
+        infraestructura: r.infraestructuraCalculo || "-",
+        cantidadBase: r.cantidadInfraestructura ?? "-",
       })),
     ),
   );
@@ -366,7 +405,7 @@ export const generarInformativo = async (ctx) => {
 
 const INSTRUCCIONES_PLANTILLA = (ctx, esArchivoDeErrores) => [
   esArchivoDeErrores ? "REGISTROS CON ERROR - IMPORTACIÓN DE EQUIPAMIENTO" : "PLANTILLA DE IMPORTACIÓN DE EQUIPAMIENTO",
-  `Trámite N° ${ctx.numeroTramite || "s/n"} - Generado el ${new Date().toLocaleString("es-AR")}`,
+  `Trámite N° ${ctx.numeroTramite || "s/n"} - Plantilla versión 3 - Generado el ${new Date().toLocaleString("es-AR")}`,
   "",
   ...(esArchivoDeErrores
     ? [
@@ -377,31 +416,36 @@ const INSTRUCCIONES_PLANTILLA = (ctx, esArchivoDeErrores) => [
     : []),
   "1. Complete solo las hojas MARCA_MODELO_SERIE y SOLO_EXISTENCIA. No cambie los nombres de las hojas ni de las columnas.",
   "2. Las celdas celestes vienen precargadas con lo que el trámite requiere: una fila por unidad requerida en MARCA_MODELO_SERIE y una fila por equipo en SOLO_EXISTENCIA. También se incluyen los equipos ya cargados.",
-  "3. En MARCA_MODELO_SERIE, las filas sin MARCA, MODELO ni SERIE no se importan ni se informan como error.",
+  "3. En MARCA_MODELO_SERIE se omiten las filas precargadas sin datos de unidad. Si completa marca, modelo, serie, condición, PM o nombre de OTRO, se validarán todos los campos obligatorios.",
   "4. En SOLO_EXISTENCIA, las filas sin CANTIDAD DECLARADA no se importan ni se informan como error.",
   "5. Para declarar equipos no requeridos (extra), agregue filas nuevas al final de la hoja que corresponda.",
   "6. ORIGEN, TIPO DE EQUIPO y CONDICIÓN se eligen de la lista desplegable. Si el tipo es OTRO, complete NOMBRE DEL EQUIPO: la hoja en la que lo cargue define si se declara por marca, modelo y serie o solo por cantidad.",
   "7. En MARCA_MODELO_SERIE va una fila por unidad. El número de serie identifica cada unidad y no se puede repetir dentro del trámite. Si la serie ya está cargada en el mismo origen y tipo de equipo, se actualizan sus datos.",
   `8. En SOLO_EXISTENCIA, la CANTIDAD DECLARADA (número entero entre ${LIMITES.cantidadMin} y ${LIMITES.cantidadMax}) reemplaza la cantidad cargada para ese equipo y origen.`,
   "9. La importación no elimina equipos: borrar una fila de este archivo no quita el equipo del trámite. Para eliminar, use la pestaña CARGA MANUAL. Una serie distinta se toma como una unidad nueva: para corregir una serie mal cargada, use la carga manual.",
-  `10. Máximo ${LIMITES.maxFilas} filas completas por archivo. Guarde el archivo en formato .xlsx y súbalo desde la pestaña IMPORTAR ARCHIVO del paso Equipamientos.`,
+  `10. Máximo ${LIMITES.maxFilas} filas con datos de carga entre ambas hojas y ${LIMITES.maxBytes / 1024 / 1024} MB por archivo. Guarde el archivo en formato .xlsx y súbalo desde la pestaña IMPORTAR ARCHIVO del paso Equipamientos.`,
+  "11. La plantilla corresponde a este trámite. Si después de descargarla cambian los servicios, la infraestructura o los requisitos, descargue una plantilla nueva: la anterior no se podrá importar.",
+  "12. Puede corregir y reimportar este mismo archivo después de su propia importación. Si hubo cambios manuales o se aplicaron cambios desde otro archivo, descargue una plantilla actualizada antes de continuar.",
+  "13. GUARDAR BORRADOR conserva el último Excel seleccionado y el resultado de su importación. Seleccionar otro archivo y guardar reemplaza al anterior; los equipos se modifican al presionar IMPORTAR, no por seleccionar el archivo.",
 ];
 
-const construirLibroPlantilla = async (ctx, { filasMMS, filasSE, conError = false }) => {
+const construirLibroPlantilla = async (ctx, { filasMMS, filasSE, conError = false, equiposCargados = [] }) => {
   const ExcelJS = await cargarExcelJS();
   const libro = new ExcelJS.Workbook();
   libro.creator = "ClicSalud - Prototipo";
 
   hojaDeTexto(libro, HOJAS.instrucciones, INSTRUCCIONES_PLANTILLA(ctx, conError));
 
-  const columnaError = { key: "error", header: "ERROR", clave: "ERROR", width: 60 };
-  const colsMMS = conError ? [...COLUMNAS_MMS, columnaError] : COLUMNAS_MMS;
-  const colsSE = conError ? [...COLUMNAS_SE, columnaError] : COLUMNAS_SE;
+  const columnasError = [{ key: "campo", header: "CAMPO CON ERROR", width: 28 }, { key: "error", header: "ERROR", clave: "ERROR", width: 75 }];
+  const colsMMS = conError ? [...COLUMNAS_MMS, ...columnasError] : COLUMNAS_MMS;
+  const colsSE = conError ? [...COLUMNAS_SE, ...columnasError] : COLUMNAS_SE;
 
   const hojaMMS = libro.addWorksheet(HOJAS.mms);
   const hojaSE = libro.addWorksheet(HOJAS.se);
   hojaMMS.columns = colsMMS.map(({ key, header, width }) => ({ key, header, width }));
   hojaSE.columns = colsSE.map(({ key, header, width }) => ({ key, header, width }));
+  COLUMNAS_MMS.forEach(({ key }) => { hojaMMS.getColumn(key).numFmt = "@"; });
+  ["origen", "tipo", "nombre"].forEach((key) => { hojaSE.getColumn(key).numFmt = "@"; });
 
   filasMMS.forEach((f) => {
     const fila = hojaMMS.addRow(Object.fromEntries(colsMMS.map((c) => [c.key, f[c.key] ?? ""])));
@@ -490,9 +534,12 @@ const construirLibroPlantilla = async (ctx, { filasMMS, filasSE, conError = fals
   // Hoja CONTROL (oculta): identifica la plantilla
   const control = libro.addWorksheet(HOJAS.control);
   control.addRow(["PLANTILLA_EQUIPAMIENTO"]);
-  control.addRow(["VERSION", 1]);
+  control.addRow(["VERSION", 3]);
   control.addRow(["TRAMITE", ctx.numeroTramite || ""]);
+  control.addRow(["TRAMITE_ID", ctx.idTramite || ctx.numeroTramite || ""]);
   control.addRow(["GENERADO", new Date().toISOString()]);
+  control.addRow(["SERVICIOS", revisionServicios(ctx)]);
+  control.addRow(["INVENTARIO", revisionInventario(equiposCargados)]);
   control.state = "hidden";
 
   libro.views = [{ activeTab: 1 }];
@@ -501,14 +548,15 @@ const construirLibroPlantilla = async (ctx, { filasMMS, filasSE, conError = fals
 
 export const generarPlantilla = async (ctx, equiposCargados) => {
   const { mms, se } = filasPrecargadas(ctx, equiposCargados);
-  return construirLibroPlantilla(ctx, { filasMMS: mms, filasSE: se });
+  return construirLibroPlantilla(ctx, { filasMMS: mms, filasSE: se, equiposCargados });
 };
 
-export const generarArchivoErrores = async (ctx, errores) =>
+export const generarArchivoErrores = async (ctx, errores, equiposCargados = []) =>
   construirLibroPlantilla(ctx, {
-    filasMMS: errores.filter((e) => e.hoja === HOJAS.mms).map((e) => ({ ...e.datos, error: e.error })),
-    filasSE: errores.filter((e) => e.hoja === HOJAS.se).map((e) => ({ ...e.datos, error: e.error })),
+    filasMMS: errores.filter((e) => e.hoja === HOJAS.mms).map((e) => ({ ...e.datos, campo: e.campo, error: e.error })),
+    filasSE: errores.filter((e) => e.hoja === HOJAS.se).map((e) => ({ ...e.datos, campo: e.campo, error: e.error })),
     conError: true,
+    equiposCargados,
   });
 
 // ─── Lectura del archivo ─────────────────────────────────────────────────────
@@ -572,6 +620,7 @@ export const MENSAJES_ARCHIVO = {
  *  - { importados, omitidos, errores, equiposCargados } con el nuevo estado del paso.
  */
 export const procesarArchivo = async (archivo, ctx, equiposActuales) => {
+  if (ctx.permiteEditar === false) return { errorArchivo: "Este trámite está en modo lectura. No se permite importar equipamiento." };
   if (!archivo.name.toLowerCase().endsWith(".xlsx")) return { errorArchivo: MENSAJES_ARCHIVO.A2 };
   if (archivo.size > LIMITES.maxBytes) return { errorArchivo: MENSAJES_ARCHIVO.A3 };
 
@@ -589,26 +638,45 @@ export const procesarArchivo = async (archivo, ctx, equiposActuales) => {
   const mapaSE = hojaSE && mapearColumnas(hojaSE, COLUMNAS_SE);
   if (!mapaMMS || !mapaSE) return { errorArchivo: MENSAJES_ARCHIVO.A4 };
 
+  const control = buscarHoja(libro, HOJAS.control);
+  if (!control) return { errorArchivo: MENSAJES_ARCHIVO.A4 };
+  const metadata = new Map();
+  control.eachRow((row) => metadata.set(normalizar(valorCelda(row.getCell(1))), valorCelda(row.getCell(2))));
+  if (String(metadata.get("VERSION")) !== "3") return { errorArchivo: "La versión de la plantilla no es compatible. Descargue una plantilla nueva." };
+  if (normalizar(metadata.get("TRAMITE_ID")) !== normalizar(ctx.idTramite || ctx.numeroTramite || ""))
+    return { errorArchivo: "La plantilla corresponde a otro trámite. Descargue la plantilla de este trámite." };
+  if (normalizar(metadata.get("TRAMITE")) !== normalizar(ctx.numeroTramite || ""))
+    return { errorArchivo: "La plantilla corresponde a otro trámite. Descargue la plantilla de este trámite." };
+  if (metadata.get("SERVICIOS") !== revisionServicios(ctx))
+    return { errorArchivo: "Los servicios, las cantidades o los requisitos cambiaron desde la descarga. Descargue una plantilla nueva." };
+  const clavePlantilla = huella(JSON.stringify([metadata.get("TRAMITE_ID"), metadata.get("GENERADO"), metadata.get("SERVICIOS"), metadata.get("INVENTARIO")]));
+  const revisionActual = revisionInventario(equiposActuales);
+  // Se admite corregir/reimportar el mismo archivo después de su propia carga.
+  // Una edición manual o una importación de otro archivo cambia la huella y
+  // vuelve a exigir una plantilla actualizada: no se pisa esa modificación.
+  if (metadata.get("INVENTARIO") !== revisionActual && ctx.reimportaciones?.[clavePlantilla] !== revisionActual)
+    return { errorArchivo: "El equipamiento del trámite cambió desde la descarga o desde la última importación de este archivo. No se revisaron ni aplicaron sus filas. Descargue una plantilla actualizada y copie allí las filas que desea agregar o corregir." };
+
   const filasMMS = leerFilas(hojaMMS, mapaMMS);
   const filasSE = leerFilas(hojaSE, mapaSE);
 
   const tieneAlgo = (d) => Object.entries(d).some(([k, v]) => k !== "error" && v !== "");
-  const completaMMS = (d) => d.marca !== "" || d.modelo !== "" || d.serie !== "";
-  const completaSE = (d) => d.declarada !== "";
+  const completaMMS = (d) => ["marca", "modelo", "serie", "condicion", "pm", "nombre"].some((k) => !!d[k]);
+  const completaSE = (d) => !!d.declarada || !!d.nombre;
 
   const aProcesarMMS = filasMMS.filter((f) => completaMMS(f.datos));
   const aProcesarSE = filasSE.filter((f) => completaSE(f.datos));
-  let omitidos =
+  const pendientesOmitidos =
     filasMMS.filter((f) => !completaMMS(f.datos) && tieneAlgo(f.datos)).length +
     filasSE.filter((f) => !completaSE(f.datos) && tieneAlgo(f.datos)).length;
 
   const totalCompletas = aProcesarMMS.length + aProcesarSE.length;
-  if (totalCompletas === 0) return { errorArchivo: MENSAJES_ARCHIVO.A5 };
+  if (totalCompletas === 0 && pendientesOmitidos === 0) return { errorArchivo: MENSAJES_ARCHIVO.A5 };
   if (totalCompletas > LIMITES.maxFilas) return { errorArchivo: MENSAJES_ARCHIVO.A6 };
 
   let cargados = equiposActuales.map((c) => ({ ...c }));
   const errores = [];
-  let importados = 0;
+  let nuevos = 0, actualizados = 0, sinCambios = 0;
 
   // Validaciones comunes de origen y tipo (F1 a F5)
   const validarOrigenYTipo = (d, errs) => {
@@ -638,6 +706,19 @@ export const procesarArchivo = async (archivo, ctx, equiposActuales) => {
 
   const registrarError = (hoja, fila, errs) => {
     const d = fila.datos;
+    const camposDelError = (motivo) => {
+      if (motivo.startsWith("Falta completar:")) return motivo.slice("Falta completar:".length).trim();
+      if (/serie/i.test(motivo)) return "Serie";
+      if (/condici/i.test(motivo)) return "Condición";
+      if (/PM/.test(motivo)) return "Número de PM";
+      if (/^Este equipo se declara/i.test(motivo)) return "Tipo de equipo / Hoja";
+      if (/equipo está repetido/i.test(motivo)) return "Origen / Tipo de equipo";
+      if (/cantidad/i.test(motivo)) return "Cantidad declarada";
+      if (/nombre del equipo/i.test(motivo)) return "Nombre del equipo";
+      if (/tipo de equipo|se declara|hoja/i.test(motivo)) return "Tipo de equipo / Hoja";
+      if (/origen/i.test(motivo)) return "Origen";
+      return "Registro";
+    };
     errores.push({
       hoja,
       fila: fila.numero,
@@ -645,6 +726,8 @@ export const procesarArchivo = async (archivo, ctx, equiposActuales) => {
       tipo: normalizar(d.tipo) === "OTRO" && d.nombre ? `OTRO: ${d.nombre}` : d.tipo || "-",
       serie: hoja === HOJAS.mms ? d.serie || "-" : "-",
       error: errs.join(" · "),
+      campo: [...new Set(errs.map(camposDelError))].join("; "),
+      detalles: errs.map((motivo) => ({ campo: camposDelError(motivo), motivo })),
       datos: d,
     });
   };
@@ -652,42 +735,34 @@ export const procesarArchivo = async (archivo, ctx, equiposActuales) => {
   // ── Hoja MARCA_MODELO_SERIE: la clave es el número de serie ──
   const seriesEnArchivo = new Map();
   for (const fila of aProcesarMMS) {
+    const serie = normalizar(fila.datos.serie);
+    if (serie && serie !== "-") seriesEnArchivo.set(serie, [...(seriesEnArchivo.get(serie) || []), fila.numero]);
+  }
+  for (const fila of aProcesarMMS) {
     const d = fila.datos;
     const errs = [];
     const { origen, nombreEquipo, requisito, forma } = validarOrigenYTipo(d, errs);
 
     if (forma === "SE") errs.push("Este equipo se declara solo por cantidad: cárguelo en la hoja SOLO_EXISTENCIA");
 
-    const faltantes = [
-      ["Marca", d.marca],
-      ["Modelo", d.modelo],
-      ["Serie", d.serie],
-      ["Condición", d.condicion],
-    ]
-      .filter(([, v]) => !v)
-      .map(([n]) => n);
-    if (faltantes.length) errs.push(`Falta completar: ${faltantes.join(", ")}`);
-
-    if (d.condicion && !CONDICIONES.includes(normalizar(d.condicion))) errs.push("La condición debe ser PROPIO o TERCERIZADO");
-    if (d.pm && (!/^[A-Za-z0-9]+$/.test(d.pm) || d.pm.length > LIMITES.pmMax))
-      errs.push(`El número de PM admite hasta ${LIMITES.pmMax} caracteres alfanuméricos`);
+    errs.push(...validarDatosUnidad(d));
 
     let existente = null;
     if (d.serie) {
       const serieN = normalizar(d.serie);
-      if (seriesEnArchivo.has(serieN)) {
-        errs.push(`El número de serie está repetido en el archivo (fila ${seriesEnArchivo.get(serieN)})`);
-      } else {
-        seriesEnArchivo.set(serieN, fila.numero);
-      }
-      existente = cargados.find((c) => !esUnidadSoloExistencia(c) && c.serie && normalizar(c.serie) === serieN);
+      const filasRepetidas = seriesEnArchivo.get(serieN) || [];
+      if (filasRepetidas.length > 1)
+        errs.push(`La serie ${d.serie} está repetida dentro de la hoja ${HOJAS.mms}, filas ${filasRepetidas.join(", ")}. Cada unidad debe tener una serie distinta.`);
+      const coincidencias = cargados.filter((c) => !esUnidadSoloExistencia(c) && c.serie && normalizar(c.serie) === serieN);
+      existente = coincidencias[0];
+      if (coincidencias.length > 1) errs.push(`La serie ${d.serie} ya está duplicada en el trámite. Corrija las unidades en CARGA MANUAL antes de actualizarla por Excel.`);
       const mismoEquipo =
         existente &&
         origen &&
         nombreEquipo &&
-        normalizar(existente.origen) === normalizar(origen.nombre) &&
+        mismoOrigen(ctx, existente.origen, origen.nombre) &&
         normalizar(existente.equipamiento) === normalizar(nombreEquipo);
-      if (existente && origen && nombreEquipo && !mismoEquipo) errs.push("Ya existe un equipo con el mismo número de serie");
+      if (existente && origen && nombreEquipo && !mismoEquipo) errs.push(`La serie ${d.serie} ya pertenece a ${existente.equipamiento} en ${existente.origen}. No puede usarse para ${nombreEquipo} en ${origen.nombre}.`);
     }
 
     if (errs.length) {
@@ -705,27 +780,27 @@ export const procesarArchivo = async (archivo, ctx, equiposActuales) => {
 
     if (existente) {
       // Serie existente en el mismo origen y tipo: actualiza (decisión D3) u omite si no cambió.
-      const sinCambios = ["marca", "modelo", "condicion", "numeroPM"].every(
+      const esIgual = ["marca", "modelo", "condicion", "numeroPM"].every(
         (k) => normalizar(existente[k]) === normalizar(datosUnidad[k]),
       );
-      if (sinCambios) {
-        omitidos++;
+      if (esIgual) {
+        sinCambios++;
         continue;
       }
       cargados = cargados.map((c) => (c === existente ? { ...c, ...datosUnidad, origenCarga: "IMPORTACION" } : c));
-      importados++;
+      actualizados++;
       continue;
     }
 
     const lugarVacio = requisito
-      ? cargados.find((c) => c.id === requisito.id && !esUnidadSoloExistencia(c) && !unidadConDatos(c))
+      ? cargados.find((c) => perteneceAlRequisito(ctx, c, requisito) && !esUnidadSoloExistencia(c) && !unidadConDatos(c))
       : null;
 
     if (lugarVacio) {
       // Ocupa la primera unidad "Pendiente de carga" que quedó vacía
       cargados = cargados.map((c) => (c === lugarVacio ? { ...c, ...datosUnidad, origenCarga: "IMPORTACION" } : c));
     } else if (requisito) {
-      const cargadasDelRequisito = cargados.filter((c) => c.id === requisito.id && unidadConDatos(c)).length;
+      const cargadasDelRequisito = cargados.filter((c) => perteneceAlRequisito(ctx, c, requisito) && unidadConDatos(c)).length;
       const hayPendientes = cargadasDelRequisito < requisito.cantidadRequerida;
       cargados.push({
         id: requisito.id,
@@ -742,7 +817,7 @@ export const procesarArchivo = async (archivo, ctx, equiposActuales) => {
       cargados.push({
         id: grupo[0]?.id ?? nuevoId("extra-imp"),
         subId: nuevoId("imp"),
-        origen: origen.nombre,
+        origen: origen.clave || origen.nombre,
         equipamiento: nombreEquipo,
         ...datosUnidad,
         isExtra: true,
@@ -750,7 +825,7 @@ export const procesarArchivo = async (archivo, ctx, equiposActuales) => {
         origenCarga: "IMPORTACION",
       });
     }
-    importados++;
+    nuevos++;
   }
 
   // ── Hoja SOLO_EXISTENCIA: la clave es origen + equipo; la cantidad se reemplaza (D4) ──
@@ -779,11 +854,11 @@ export const procesarArchivo = async (archivo, ctx, equiposActuales) => {
     }
 
     const actuales = requisito
-      ? cargados.filter((c) => c.id === requisito.id)
+      ? cargados.filter((c) => perteneceAlRequisito(ctx, c, requisito))
       : unidadesExtra(cargados, ctx, origen.nombre, nombreEquipo).filter(esUnidadSoloExistencia);
 
     if (actuales.filter(unidadConDatos).length === cantidad && actuales.every(unidadConDatos)) {
-      omitidos++;
+      sinCambios++;
       continue;
     }
 
@@ -793,7 +868,7 @@ export const procesarArchivo = async (archivo, ctx, equiposActuales) => {
       cargados.push({
         id: idGrupo,
         subId: nuevoId("imp"),
-        origen: requisito ? requisito.origen : origen.nombre,
+        origen: requisito ? requisito.origen : (origen.clave || origen.nombre),
         equipamiento: nombreEquipo,
         marca: MARCA_SOLO_EXISTENCIA,
         modelo: "-",
@@ -803,9 +878,13 @@ export const procesarArchivo = async (archivo, ctx, equiposActuales) => {
         origenCarga: "IMPORTACION",
       });
     }
-    importados++;
+    if (actuales.some(unidadConDatos)) actualizados++;
+    else nuevos++;
   }
 
   errores.sort((a, b) => (a.hoja === b.hoja ? a.fila - b.fila : a.hoja === HOJAS.mms ? -1 : 1));
-  return { importados, omitidos, errores, equiposCargados: cargados };
+  return { nuevos, actualizados, sinCambios, pendientesOmitidos,
+    importados: nuevos + actualizados, omitidos: sinCambios + pendientesOmitidos,
+    controlReimportacion: { clave: clavePlantilla, revision: revisionInventario(cargados) },
+    errores, equiposCargados: cargados };
 };

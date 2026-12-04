@@ -1,0 +1,2671 @@
+{
+  "fuente": "Linea base 1.2 / Transversales / Listas Definidas / Listado de Origenes.xlsx",
+  "hoja": "Servicios",
+  "origenes": [
+    {
+      "id": "origen-3",
+      "nombre": "INTERNACIÓN CRÓNICA",
+      "tipo": "SERVICIOS CON INTERNACIÓN",
+      "categoriaId": "INTERNACION",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-4",
+      "nombre": "UNIDAD CORONARIA",
+      "tipo": "SERVICIOS CON INTERNACIÓN",
+      "categoriaId": "INTERNACION",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-5",
+      "nombre": "UNIDAD DE CUIDADOS INTERMEDIOS",
+      "tipo": "SERVICIOS CON INTERNACIÓN",
+      "categoriaId": "INTERNACION",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-6",
+      "nombre": "UNIDAD DE TERAPIA INTENSIVA",
+      "tipo": "SERVICIOS CON INTERNACIÓN",
+      "categoriaId": "INTERNACION",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-7",
+      "nombre": "UNIDAD DE TERAPIA INTENSIVA NEONATAL",
+      "tipo": "SERVICIOS CON INTERNACIÓN",
+      "categoriaId": "INTERNACION",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-8",
+      "nombre": "UNIDAD DE TERAPIA INTENSIVA PEDIÁTRICA",
+      "tipo": "SERVICIOS CON INTERNACIÓN",
+      "categoriaId": "INTERNACION",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-9",
+      "nombre": "UNIDAD DE DIÁLISIS",
+      "tipo": "SERVICIOS CON INTERNACIÓN",
+      "categoriaId": "INTERNACION",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-10",
+      "nombre": "DIAGNÓSTICO X IMÁGENES",
+      "tipo": "SERVICIOS COMPLEMENTARIOS",
+      "categoriaId": "COMPLEMENTARIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-11",
+      "nombre": "DIÁLISIS",
+      "tipo": "SERVICIOS COMPLEMENTARIOS",
+      "categoriaId": "COMPLEMENTARIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-12",
+      "nombre": "FARMACIA",
+      "tipo": "SERVICIOS COMPLEMENTARIOS",
+      "categoriaId": "COMPLEMENTARIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-13",
+      "nombre": "HEMODINAMIA",
+      "tipo": "SERVICIOS COMPLEMENTARIOS",
+      "categoriaId": "COMPLEMENTARIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-14",
+      "nombre": "HEMOTERAPIA",
+      "tipo": "SERVICIOS COMPLEMENTARIOS",
+      "categoriaId": "COMPLEMENTARIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-15",
+      "nombre": "ONCOLOGÍA",
+      "tipo": "SERVICIOS COMPLEMENTARIOS",
+      "categoriaId": "COMPLEMENTARIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis",
+        "Centro de oncología"
+      ]
+    },
+    {
+      "id": "origen-16",
+      "nombre": "ONCOLOGÍA PEDIÁTRICA",
+      "tipo": "SERVICIOS COMPLEMENTARIOS",
+      "categoriaId": "COMPLEMENTARIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis",
+        "Centro de oncología"
+      ]
+    },
+    {
+      "id": "origen-17",
+      "nombre": "LABORATORIO ANÁLISIS CLÍNICOS",
+      "tipo": "SERVICIOS COMPLEMENTARIOS",
+      "categoriaId": "COMPLEMENTARIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-18",
+      "nombre": "ADOLESCENCIA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-19",
+      "nombre": "ALERGIA E INMUNOLOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-20",
+      "nombre": "ANATOMÍA PATOLÓGICA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-21",
+      "nombre": "ANATOMÍA PATOLÓGICA PEDIÁTRICA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-22",
+      "nombre": "ANESTESIOLOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-23",
+      "nombre": "APOYO A INTEGRACION ESCOLAR",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-24",
+      "nombre": "CARDIOLOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-25",
+      "nombre": "CARDIOLOGÍA PEDIÁTRICA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-26",
+      "nombre": "CENTRO DE DIA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-27",
+      "nombre": "CIRUGÍA AMBULATORIA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-28",
+      "nombre": "CIRUGÍA CARDIOVASCULAR",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-29",
+      "nombre": "CIRUGÍA CARDIOVASCULAR PEDIÁTRICA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-30",
+      "nombre": "CIRUGÍA DE CABEZA Y CUELLO",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-31",
+      "nombre": "CIRUGÍA DE TÓRAX",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-32",
+      "nombre": "CIRUGÍA GENERAL",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-33",
+      "nombre": "CIRUGÍA PEDIÁTRICA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-34",
+      "nombre": "CIRUGÍA PLÁSTICA Y REPARADORA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-35",
+      "nombre": "CIRUGÍA PLÁSTICA/REPARAD (POSBÁSICA)",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-36",
+      "nombre": "CIRUGÍA VASCULAR PERIFÉRICA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-37",
+      "nombre": "CIRUGÍA/TRAUMBUCO-MAXILO-FACIAL",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-38",
+      "nombre": "CLÍNICA MÉDICA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-39",
+      "nombre": "COLOPROCTOLOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-40",
+      "nombre": "DERMATOLOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-41",
+      "nombre": "DERMATOLOGÍA PEDIÁTRICA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-42",
+      "nombre": "EDUCATIVO TERAPEUTICO",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-43",
+      "nombre": "EMERGENTOLOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-44",
+      "nombre": "ENDOCRINOLOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-45",
+      "nombre": "ENDOCRINOLOGÍA PEDIÁTRICA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-46",
+      "nombre": "ENFERMERÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-47",
+      "nombre": "ESTIMULACION TEMPRANA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-48",
+      "nombre": "EXTRAHOSPITAL/TRASLADO PAC. CRONICOS",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-49",
+      "nombre": "EXTRAHOSPITALARIO/ BAJA COMPLEJIDAD",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-50",
+      "nombre": "EXTRAHOSPITALARIO/ EMERGENCIAS",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-51",
+      "nombre": "EXTRAHOSPITALARIO/ALTA COMPLEJIDAD",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-52",
+      "nombre": "EXTRAHOSPITALARIO/TRASLADO SOCIAL",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-53",
+      "nombre": "FERTILIZACIÓN ASISTIDA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-54",
+      "nombre": "FISIATRÍA (MEDICINA FÍSICA/REHABILITACIÓN)",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-55",
+      "nombre": "FONOAUDIOLOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-56",
+      "nombre": "GASTROENTEROLOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-57",
+      "nombre": "GASTROENTEROLOGÍA PEDIÁTRICA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-58",
+      "nombre": "GENÉTICA MÉDICA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-59",
+      "nombre": "GERIATRÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-60",
+      "nombre": "GINECOLOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-61",
+      "nombre": "GUARDIA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-62",
+      "nombre": "HEMATOLOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-63",
+      "nombre": "HEMATOLOGÍA PEDIÁTRICA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-64",
+      "nombre": "HOGAR PARA PCD",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-65",
+      "nombre": "HOSPITAL DE DÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-66",
+      "nombre": "INFECTOLOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-67",
+      "nombre": "INFECTOLOGÍA PEDIÁTRICA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-68",
+      "nombre": "INMUNIZACIONES",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-69",
+      "nombre": "INMUNOLOGÍA PEDIÁTRICA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-70",
+      "nombre": "INTERDISCIPLINARIA EDUCACIÓN PARA LA SALUD",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-71",
+      "nombre": "INTERDISCIPLINARIA EN CUIDADOS PALIATIVOS",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-72",
+      "nombre": "INTERDISCIPLINARIA EN GERONTOLOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-73",
+      "nombre": "INTERNACIÓN DOMICILIARIA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-74",
+      "nombre": "KINESIOLOGÍA PEDIATRÍA Y NEONATOLOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-75",
+      "nombre": "KINESIOLOGÍA Y FISIOTERAPIA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-76",
+      "nombre": "MASTOLOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-77",
+      "nombre": "MEDICINA DEL DEPORTE",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-78",
+      "nombre": "MEDICINA DEL TRABAJO",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-79",
+      "nombre": "MEDICINA GENERAL/MEDICINA DE FAMILIA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-80",
+      "nombre": "MEDICINA LEGAL",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-81",
+      "nombre": "MEDICINA NUCLEAR",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-82",
+      "nombre": "MUSICOTERAPIA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-83",
+      "nombre": "NEFROLOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-84",
+      "nombre": "NEFROLOGÍA PEDIÁTRICA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-85",
+      "nombre": "NEONATOLOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-86",
+      "nombre": "NEUMONOLOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-87",
+      "nombre": "NEUMONOLOGÍA PEDIÁTRICA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-88",
+      "nombre": "NEUROCIRUGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-89",
+      "nombre": "NEUROLOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-90",
+      "nombre": "NEUROLOGÍA PEDIÁTRICA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-91",
+      "nombre": "NUTRICIÓN",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-92",
+      "nombre": "NUTRICIÓN PEDIÁTRICA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-93",
+      "nombre": "OBSTETRICIA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-94",
+      "nombre": "ODONTOLOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-95",
+      "nombre": "ODONTOPEDIATRÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-96",
+      "nombre": "OFTALMOLOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-97",
+      "nombre": "ORTOPEDIA Y TRAUMATOLOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-98",
+      "nombre": "ORTOPEDIA Y TRAUMATOLOGÍA PEDIÁTRICA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-99",
+      "nombre": "OTORRINOLARINGOLOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-100",
+      "nombre": "OTORRINOLARINGOLOGÍA PEDIÁTRICA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-101",
+      "nombre": "OTRAS PRESTACIONES",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-102",
+      "nombre": "PEDIATRÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-103",
+      "nombre": "PSICOLOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-104",
+      "nombre": "PSICOLOGÍA CLÍNICA INFANTO-JUVENIL",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-105",
+      "nombre": "PSICOPEDAGOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-106",
+      "nombre": "PSIQUIATRÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-107",
+      "nombre": "PSIQUIATRÍA INFANTO-JUVENIL",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-108",
+      "nombre": "RADIOTERAPIA O TERAPIA RADIANTE",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-109",
+      "nombre": "REHABILITACION AMBULATORIA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-110",
+      "nombre": "REHABILITACION CON INTERNACIÓN",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-111",
+      "nombre": "REUMATOLOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-112",
+      "nombre": "REUMATOLOGÍA PEDIÁTRICA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-113",
+      "nombre": "TERAPIA INTENSIVA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-114",
+      "nombre": "TERAPIA INTENSIVA PEDIÁTRICA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-115",
+      "nombre": "TERAPIA OCUPACIONAL",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-116",
+      "nombre": "TOCOGINECOLOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-117",
+      "nombre": "TOXICOLOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-118",
+      "nombre": "UROLOGÍA",
+      "tipo": "SERVICIO",
+      "categoriaId": "SERVICIO",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Servicio de Internación Domiciliaria",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-119",
+      "nombre": "QUIRÓFANO",
+      "tipo": "SALA",
+      "categoriaId": "SALA",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-120",
+      "nombre": "SALA DE PARTO",
+      "tipo": "SALA",
+      "categoriaId": "SALA",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-121",
+      "nombre": "SALA DE PROCEDIMIENTO",
+      "tipo": "SALA",
+      "categoriaId": "SALA",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-122",
+      "nombre": "UNIDAD DE TERAPIA INTENSIVA",
+      "tipo": "SALA",
+      "categoriaId": "SALA",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-123",
+      "nombre": "APOYO A INTEGRACION ESCOLAR",
+      "tipo": "TIPO DE CONSULTORIO",
+      "categoriaId": "CONSULTORIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-124",
+      "nombre": "CENTRO DE DIA",
+      "tipo": "TIPO DE CONSULTORIO",
+      "categoriaId": "CONSULTORIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-125",
+      "nombre": "DIAGNÓSTICO POR IMÁGENES",
+      "tipo": "TIPO DE CONSULTORIO",
+      "categoriaId": "CONSULTORIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-126",
+      "nombre": "EDUCATIVO TERAPEUTICO",
+      "tipo": "TIPO DE CONSULTORIO",
+      "categoriaId": "CONSULTORIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-127",
+      "nombre": "ESTIMULACION TEMPRANA",
+      "tipo": "TIPO DE CONSULTORIO",
+      "categoriaId": "CONSULTORIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-128",
+      "nombre": "FONOAUDIOLOGÍA",
+      "tipo": "TIPO DE CONSULTORIO",
+      "categoriaId": "CONSULTORIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-129",
+      "nombre": "KINESIOLOGÍA Y FISIOTERAPIA",
+      "tipo": "TIPO DE CONSULTORIO",
+      "categoriaId": "CONSULTORIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-130",
+      "nombre": "MÉDICO",
+      "tipo": "TIPO DE CONSULTORIO",
+      "categoriaId": "CONSULTORIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-131",
+      "nombre": "NUTRICION",
+      "tipo": "TIPO DE CONSULTORIO",
+      "categoriaId": "CONSULTORIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-132",
+      "nombre": "ODONTOLÓGICO",
+      "tipo": "TIPO DE CONSULTORIO",
+      "categoriaId": "CONSULTORIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-133",
+      "nombre": "OFTALMOLÓGICO",
+      "tipo": "TIPO DE CONSULTORIO",
+      "categoriaId": "CONSULTORIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-134",
+      "nombre": "OTROS",
+      "tipo": "TIPO DE CONSULTORIO",
+      "categoriaId": "CONSULTORIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-135",
+      "nombre": "REHABILITACION AMBULATORIA",
+      "tipo": "TIPO DE CONSULTORIO",
+      "categoriaId": "CONSULTORIO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-136",
+      "nombre": "CUIDADOS PALIATIVOS",
+      "tipo": "CAMAS-PUESTOS",
+      "categoriaId": "CAMA",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-137",
+      "nombre": "DIÁLISIS",
+      "tipo": "CAMAS-PUESTOS",
+      "categoriaId": "CAMA",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-138",
+      "nombre": "GUARDIA",
+      "tipo": "CAMAS-PUESTOS",
+      "categoriaId": "CAMA",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-139",
+      "nombre": "HEMODIÁLISIS",
+      "tipo": "CAMAS-PUESTOS",
+      "categoriaId": "CAMA",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-140",
+      "nombre": "INTERNACIÓN GENERAL",
+      "tipo": "CAMAS-PUESTOS",
+      "categoriaId": "CAMA",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-141",
+      "nombre": "INTERNACIÓN PROLONGADA",
+      "tipo": "CAMAS-PUESTOS",
+      "categoriaId": "CAMA",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-142",
+      "nombre": "MATERNIDAD",
+      "tipo": "CAMAS-PUESTOS",
+      "categoriaId": "CAMA",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-143",
+      "nombre": "NEONATOLOGÍA",
+      "tipo": "CAMAS-PUESTOS",
+      "categoriaId": "CAMA",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-144",
+      "nombre": "ONCOLOGÍA",
+      "tipo": "CAMAS-PUESTOS",
+      "categoriaId": "CAMA",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-145",
+      "nombre": "PEDIATRÍA",
+      "tipo": "CAMAS-PUESTOS",
+      "categoriaId": "CAMA",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-146",
+      "nombre": "SHOCK ROOM",
+      "tipo": "CAMAS-PUESTOS",
+      "categoriaId": "CAMA",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-147",
+      "nombre": "TERAPIA INTENSIVA ADULTOS",
+      "tipo": "CAMAS-PUESTOS",
+      "categoriaId": "CAMA",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-148",
+      "nombre": "TERAPIA INTENSIVA PEDIÁTRICA",
+      "tipo": "CAMAS-PUESTOS",
+      "categoriaId": "CAMA",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-149",
+      "nombre": "UNIDAD CORONARIA",
+      "tipo": "CAMAS-PUESTOS",
+      "categoriaId": "CAMA",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-150",
+      "nombre": "UNIDAD CUIDADOS INTERMEDIOS",
+      "tipo": "CAMAS-PUESTOS",
+      "categoriaId": "CAMA",
+      "reconocimiento": "ambos",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-151",
+      "nombre": "USO TRANSITORIO (Guardia, Onco, CA Quirurg)",
+      "tipo": "CAMAS-PUESTOS",
+      "categoriaId": "CAMA",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio",
+        "Centro de diálisis"
+      ]
+    },
+    {
+      "id": "origen-152",
+      "nombre": "Body Scan",
+      "tipo": "SUBTIPO RADIOFISICA",
+      "categoriaId": "DIFERENCIADO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio"
+      ]
+    },
+    {
+      "id": "origen-153",
+      "nombre": "Acelerador Lineal de Electrones",
+      "tipo": "SUBTIPO RADIOFISICA",
+      "categoriaId": "DIFERENCIADO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio"
+      ]
+    },
+    {
+      "id": "origen-154",
+      "nombre": "Densitometría Ósea",
+      "tipo": "SUBTIPO RADIOFISICA",
+      "categoriaId": "DIFERENCIADO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio"
+      ]
+    },
+    {
+      "id": "origen-155",
+      "nombre": "Litotricia",
+      "tipo": "SUBTIPO RADIOFISICA",
+      "categoriaId": "DIFERENCIADO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio"
+      ]
+    },
+    {
+      "id": "origen-156",
+      "nombre": "Mamografía",
+      "tipo": "SUBTIPO RADIOFISICA",
+      "categoriaId": "DIFERENCIADO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio"
+      ]
+    },
+    {
+      "id": "origen-157",
+      "nombre": "Ortopantomografía",
+      "tipo": "SUBTIPO RADIOFISICA",
+      "categoriaId": "DIFERENCIADO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio"
+      ]
+    },
+    {
+      "id": "origen-158",
+      "nombre": "PET CT",
+      "tipo": "SUBTIPO RADIOFISICA",
+      "categoriaId": "DIFERENCIADO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio"
+      ]
+    },
+    {
+      "id": "origen-159",
+      "nombre": "Radiología Convencional Contrastada",
+      "tipo": "SUBTIPO RADIOFISICA",
+      "categoriaId": "DIFERENCIADO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio"
+      ]
+    },
+    {
+      "id": "origen-160",
+      "nombre": "Radiología Convencional Simple",
+      "tipo": "SUBTIPO RADIOFISICA",
+      "categoriaId": "DIFERENCIADO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio"
+      ]
+    },
+    {
+      "id": "origen-161",
+      "nombre": "Radiología Convencional Simple - Rodante",
+      "tipo": "SUBTIPO RADIOFISICA",
+      "categoriaId": "DIFERENCIADO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio"
+      ]
+    },
+    {
+      "id": "origen-162",
+      "nombre": "Radiología convencional simple y contrastada",
+      "tipo": "SUBTIPO RADIOFISICA",
+      "categoriaId": "DIFERENCIADO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio"
+      ]
+    },
+    {
+      "id": "origen-163",
+      "nombre": "Radiología de Investigación",
+      "tipo": "SUBTIPO RADIOFISICA",
+      "categoriaId": "DIFERENCIADO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio"
+      ]
+    },
+    {
+      "id": "origen-164",
+      "nombre": "Radiología Dental",
+      "tipo": "SUBTIPO RADIOFISICA",
+      "categoriaId": "DIFERENCIADO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio"
+      ]
+    },
+    {
+      "id": "origen-165",
+      "nombre": "Radiología en Unidad Móvil",
+      "tipo": "SUBTIPO RADIOFISICA",
+      "categoriaId": "DIFERENCIADO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio"
+      ]
+    },
+    {
+      "id": "origen-166",
+      "nombre": "Radiología Industrial",
+      "tipo": "SUBTIPO RADIOFISICA",
+      "categoriaId": "DIFERENCIADO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio"
+      ]
+    },
+    {
+      "id": "origen-167",
+      "nombre": "Radiología Intervencionista - Arco en C",
+      "tipo": "SUBTIPO RADIOFISICA",
+      "categoriaId": "DIFERENCIADO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio"
+      ]
+    },
+    {
+      "id": "origen-168",
+      "nombre": "Radiología Intervencionista: Hemodinamia",
+      "tipo": "SUBTIPO RADIOFISICA",
+      "categoriaId": "DIFERENCIADO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio"
+      ]
+    },
+    {
+      "id": "origen-169",
+      "nombre": "Radiología Veterinaria",
+      "tipo": "SUBTIPO RADIOFISICA",
+      "categoriaId": "DIFERENCIADO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio"
+      ]
+    },
+    {
+      "id": "origen-170",
+      "nombre": "Scanner",
+      "tipo": "SUBTIPO RADIOFISICA",
+      "categoriaId": "DIFERENCIADO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio"
+      ]
+    },
+    {
+      "id": "origen-171",
+      "nombre": "SPET CT",
+      "tipo": "SUBTIPO RADIOFISICA",
+      "categoriaId": "DIFERENCIADO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio"
+      ]
+    },
+    {
+      "id": "origen-172",
+      "nombre": "Tomografía Computada",
+      "tipo": "SUBTIPO RADIOFISICA",
+      "categoriaId": "DIFERENCIADO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio"
+      ]
+    },
+    {
+      "id": "origen-173",
+      "nombre": "Tomografía Computada - Dental",
+      "tipo": "SUBTIPO RADIOFISICA",
+      "categoriaId": "DIFERENCIADO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio"
+      ]
+    },
+    {
+      "id": "origen-174",
+      "nombre": "Láser - Dermatología",
+      "tipo": "SUBTIPO RADIOFISICA",
+      "categoriaId": "DIFERENCIADO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio"
+      ]
+    },
+    {
+      "id": "origen-175",
+      "nombre": "Láser - Oftalmología",
+      "tipo": "SUBTIPO RADIOFISICA",
+      "categoriaId": "DIFERENCIADO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio"
+      ]
+    },
+    {
+      "id": "origen-176",
+      "nombre": "Láser - Otros",
+      "tipo": "SUBTIPO RADIOFISICA",
+      "categoriaId": "DIFERENCIADO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio"
+      ]
+    },
+    {
+      "id": "origen-177",
+      "nombre": "Resonancia Magnética",
+      "tipo": "SUBTIPO RADIOFISICA",
+      "categoriaId": "DIFERENCIADO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio"
+      ]
+    },
+    {
+      "id": "origen-178",
+      "nombre": "Corporal",
+      "tipo": "SUBTIPO RADIOFISICA",
+      "categoriaId": "DIFERENCIADO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio"
+      ]
+    },
+    {
+      "id": "origen-179",
+      "nombre": "Facial",
+      "tipo": "SUBTIPO RADIOFISICA",
+      "categoriaId": "DIFERENCIADO",
+      "reconocimiento": "provincial",
+      "tipologias": [
+        "Centro de Salud Ambulatorio",
+        "Centro Cirugía Ambulatoria",
+        "Centros de Estética Corporal",
+        "Clínicas, Sanatorio u Hospital Privado",
+        "Consultorio"
+      ]
+    }
+  ]
+}

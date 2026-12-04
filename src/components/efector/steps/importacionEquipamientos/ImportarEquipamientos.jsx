@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Alert,
   Box,
@@ -37,7 +37,10 @@ import {
   LIMITES,
   nombresDeArchivo,
   procesarArchivo,
+  revisionInventario,
+  revisionServicios,
 } from "./excelEquipamientos";
+import { nuevoBorradorImportacion } from "./borradorImportacion";
 
 const AZUL = "#005596";
 const CELESTE = "#25ade6";
@@ -45,7 +48,7 @@ const VIOLETA = "#8e24aa";
 const FILAS_POR_PAGINA = 10;
 
 const BotonesDescarga = ({ onInformativo, onPlantilla, deshabilitado, descargando }) => (
-  <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
+  <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap" }} useFlexGap>
     <Button
       variant="contained"
       size="small"
@@ -68,7 +71,7 @@ const BotonesDescarga = ({ onInformativo, onPlantilla, deshabilitado, descargand
 );
 
 const SelectorArchivo = ({ inputRef, archivo, onSeleccionar, onImportar, procesando }) => (
-  <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
+  <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", flexWrap: "wrap" }} useFlexGap>
     <input
       ref={inputRef}
       type="file"
@@ -105,50 +108,37 @@ const SelectorArchivo = ({ inputRef, archivo, onSeleccionar, onImportar, procesa
   </Stack>
 );
 
-const ResultadoImportacion = ({ resultado, onIrACargaManual }) => {
-  const { importados, omitidos, errores } = resultado;
-  const sinCambios = importados === 0 && errores.length === 0;
-
-  const cajaVerde = (texto) => (
-    <Alert icon={<CheckCircleOutlineIcon />} severity="success" sx={{ flex: 1, alignItems: "center" }}>
-      {texto}
-    </Alert>
-  );
-  const cajaRoja = (texto) => (
-    <Alert icon={<ErrorOutlineIcon />} severity="error" sx={{ flex: 1, alignItems: "center" }}>
-      {texto}
-    </Alert>
-  );
-
+export const ResultadoImportacion = ({ resultado, onIrACargaManual }) => {
+  const { nuevos, actualizados, sinCambios, pendientesOmitidos, errores } = resultado;
+  const contadores = [
+    ["Nuevos", nuevos, "#2e7d32"], ["Actualizados", actualizados, AZUL],
+    ["Sin cambios", sinCambios, "#475569"], ["Pendientes omitidos", pendientesOmitidos, "#9a6700"],
+    ["Registros con error", errores.length, "#c62828"],
+  ];
   return (
-    <Stack spacing={1}>
-      <Stack direction={{ xs: "column", md: "row" }} spacing={1.5}>
-        {sinCambios && (
-          <Alert severity="info" sx={{ flex: 1 }}>
-            El archivo no tiene cambios respecto de lo ya cargado en el trámite.
-          </Alert>
-        )}
-        {!sinCambios &&
-          errores.length === 0 &&
-          cajaVerde(`Se importaron correctamente todos los registros de equipamiento (${importados})`)}
-        {importados > 0 && errores.length > 0 && cajaVerde(`Se importaron correctamente ${importados} registros de equipamiento`)}
-        {errores.length > 0 && cajaRoja(`No se pudieron importar ${errores.length} registros de equipamiento`)}
+    <Stack spacing={1.5}>
+      <Typography sx={{ color: AZUL, fontWeight: 700 }}>Resultado de la última importación</Typography>
+      {resultado.importadoEn && <Typography variant="caption">{new Date(resultado.importadoEn).toLocaleString("es-AR")}</Typography>}
+      <Stack direction="row" sx={{ flexWrap: "wrap" }} useFlexGap spacing={1}>
+        {contadores.map(([titulo, cantidad, color]) => (
+          <Paper key={titulo} variant="outlined" sx={{ p: 1.5, minWidth: 130, flex: "1 1 130px", borderColor: color }}>
+            <Typography sx={{ color, fontSize: "1.4rem", fontWeight: 700 }}>{cantidad}</Typography>
+            <Typography variant="body2">{titulo}</Typography>
+          </Paper>
+        ))}
       </Stack>
-      <Typography variant="body2" sx={{ color: "#475569", display: "flex", alignItems: "center", gap: 0.75 }}>
-        <InfoOutlinedIcon fontSize="small" sx={{ color: "#64748b" }} />
-        <span>
-          {omitidos > 0 && `Se omitieron ${omitidos} filas sin completar o sin cambios. `}
-          {importados > 0 && "Los registros importados ya quedaron guardados en el trámite. "}
-          <Link component="button" variant="body2" onClick={onIrACargaManual} sx={{ fontWeight: 600, verticalAlign: "baseline" }}>
-            Ver el equipamiento en CARGA MANUAL
-          </Link>
-        </span>
+      {!!pendientesOmitidos && <Alert severity="warning">Se omitieron {pendientesOmitidos} filas precargadas sin completar. Los equipos obligatorios de esas filas siguen pendientes: revise los faltantes para poder avanzar.</Alert>}
+      {!!sinCambios && <Typography variant="body2">{sinCambios} registros ya coincidían con lo declarado y se conservaron.</Typography>}
+      {!!errores.length && <Alert severity="error">No se aplicaron los registros con error. Revise los campos indicados; puede descargar esas filas, corregirlas y volver a importarlas.</Alert>}
+      <Typography variant="body2" sx={{ color: "#475569" }}>
+        Los contadores corresponden a filas del Excel; una fila de Solo existencia puede declarar varias unidades.
       </Typography>
+      <Link component="button" variant="body2" onClick={onIrACargaManual} sx={{ fontWeight: 600, alignSelf: "flex-start" }}>Ver el equipamiento y los faltantes en CARGA MANUAL</Link>
     </Stack>
   );
 };
 
-const TablaFilasErroneas = ({ errores }) => {
+export const TablaFilasErroneas = ({ errores }) => {
   const [pagina, setPagina] = useState(0);
   const visibles = errores.slice(pagina * FILAS_POR_PAGINA, (pagina + 1) * FILAS_POR_PAGINA);
   const celdaError = { color: "#d32f2f", fontSize: "0.78rem" };
@@ -167,6 +157,7 @@ const TablaFilasErroneas = ({ errores }) => {
               <TableCell>ORIGEN</TableCell>
               <TableCell>TIPO DE EQUIPO</TableCell>
               <TableCell>SERIE</TableCell>
+              <TableCell>CAMPO</TableCell>
               <TableCell>ERROR</TableCell>
             </TableRow>
           </TableHead>
@@ -180,6 +171,7 @@ const TablaFilasErroneas = ({ errores }) => {
                 <TableCell sx={celdaError}>{e.origen}</TableCell>
                 <TableCell sx={celdaError}>{e.tipo}</TableCell>
                 <TableCell sx={celdaError}>{e.serie}</TableCell>
+                <TableCell sx={celdaError}>{e.campo}</TableCell>
                 <TableCell sx={{ ...celdaError, fontWeight: 600 }}>{e.error}</TableCell>
               </TableRow>
             ))}
@@ -207,9 +199,6 @@ const DialogoAyuda = ({ open, onClose }) => (
       AYUDA: IMPORTAR EQUIPAMIENTO
     </DialogTitle>
     <DialogContent sx={{ pt: "16px !important" }}>
-      <Typography variant="caption" sx={{ color: "#94a3b8", display: "block", mb: 1.5 }}>
-        Texto provisorio: lo define el cliente (P7).
-      </Typography>
       <Stack component="ol" spacing={1} sx={{ pl: 2.5, m: 0, "& li": { fontSize: "0.9rem" } }}>
         <li>
           Descargue el <b>Excel informativo</b> para ver qué equipamiento pide el trámite en cada origen.
@@ -226,6 +215,9 @@ const DialogoAyuda = ({ open, onClose }) => (
           importar el mismo archivo.
         </li>
         <li>La importación no elimina equipos. Para eliminar, use la pestaña CARGA MANUAL.</li>
+        <li>Si modifica Servicios o el equipamiento después de descargar la plantilla, descargue una nueva antes de importar.</li>
+        <li>Las filas sin empezar se omiten y los requisitos siguen pendientes. Las filas empezadas deben tener completos los campos obligatorios; PM es opcional.</li>
+        <li>GUARDAR BORRADOR conserva una copia del archivo seleccionado y el último resultado. Si edita el Excel fuera de la página, vuelva a seleccionarlo para cargar esa versión.</li>
       </Stack>
     </DialogContent>
     <DialogActions>
@@ -247,14 +239,32 @@ const ImportarEquipamientos = ({
   onGuardarPendientes,
   onImportado,
   onIrACargaManual,
+  borrador,
+  onActualizarBorrador,
+  recuperandoBorrador = false,
+  errorBorrador = null,
+  guardandoBorrador = false,
 }) => {
   const inputRef = useRef(null);
-  const [archivo, setArchivo] = useState(null);
+  const [borradorLocal, setBorradorLocal] = useState(nuevoBorradorImportacion);
+  const estado = borrador || borradorLocal;
+  const actualizar = (cambios) => onActualizarBorrador ? onActualizarBorrador(cambios) : setBorradorLocal((anterior) => ({ ...anterior, ...cambios }));
+  const { archivo, errorArchivo, resultado } = estado;
+  const setErrorArchivo = (valor) => actualizar({ errorArchivo: valor });
+  const setResultado = (valor) => actualizar({ resultado: valor });
   const [procesando, setProcesando] = useState(false);
+  useEffect(() => {
+    onActualizarBorrador?.({ procesandoImportacion: procesando });
+    return () => onActualizarBorrador?.({ procesandoImportacion: false });
+  }, [procesando, onActualizarBorrador]);
   const [descargando, setDescargando] = useState(null);
-  const [errorArchivo, setErrorArchivo] = useState(null);
-  const [resultado, setResultado] = useState(null);
   const [ayudaAbierta, setAyudaAbierta] = useState(false);
+  const activo = useRef(true);
+  const inventarioActual = useRef(equiposCargados);
+  inventarioActual.current = equiposCargados;
+  const contextoActual = useRef(contexto);
+  contextoActual.current = contexto;
+  useEffect(() => { activo.current = true; return () => { activo.current = false; }; }, []);
 
   const nombres = nombresDeArchivo(contexto.numeroTramite);
 
@@ -263,32 +273,46 @@ const ImportarEquipamientos = ({
     try {
       if (tipo === "informativo") await descargarLibro(await generarInformativo(contexto), nombres.informativo);
       if (tipo === "plantilla") await descargarLibro(await generarPlantilla(contexto, equiposCargados), nombres.plantilla);
-      if (tipo === "errores") await descargarLibro(await generarArchivoErrores(contexto, resultado.errores), nombres.errores);
+      if (tipo === "errores") await descargarLibro(await generarArchivoErrores(contexto, resultado.errores, equiposCargados), nombres.errores);
     } finally {
       setDescargando(null);
     }
   };
 
   const seleccionar = (file) => {
-    setArchivo(file);
-    setErrorArchivo(null);
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith(".xlsx") || file.size > LIMITES.maxBytes) {
+      setErrorArchivo(`Seleccione un archivo .xlsx de hasta ${LIMITES.maxBytes / 1024 / 1024} MB. Se conserva el archivo anterior.`);
+      return;
+    }
+    actualizar({ archivo: file, errorArchivo: null, resultado: null, guardadoEn: null });
   };
 
   const importar = async () => {
     if (!archivo) return;
     setProcesando(true);
     setErrorArchivo(null);
+    const revisionInicial = revisionInventario(equiposCargados);
+    const serviciosIniciales = revisionServicios(contexto);
     try {
-      if (hayCambiosSinGuardar) onGuardarPendientes();
-      // Pequeña pausa para que se vea "Procesando archivo…" en el prototipo
-      await new Promise((r) => setTimeout(r, 400));
       const r = await procesarArchivo(archivo, contexto, equiposCargados);
+      if (!activo.current) return;
+      if (contextoActual.current.permiteEditar === false || revisionServicios(contextoActual.current) !== serviciosIniciales) {
+        setErrorArchivo("Los servicios o los permisos del trámite cambiaron durante la importación. No se aplicó el archivo. Descargue una plantilla actualizada.");
+        return;
+      }
+      if (revisionInventario(inventarioActual.current) !== revisionInicial) {
+        setErrorArchivo("El equipamiento cambió durante la importación. No se aplicó el archivo. Descargue una plantilla actualizada.");
+        return;
+      }
       if (r.errorArchivo) {
+        setResultado(null);
         setErrorArchivo(r.errorArchivo);
       } else {
-        onImportado(r.equiposCargados);
-        setResultado(r);
-        setArchivo(null);
+        if (hayCambiosSinGuardar) onGuardarPendientes();
+        onImportado(r.equiposCargados, r.controlReimportacion);
+        const { equiposCargados: equipos, controlReimportacion: control, ...resumen } = r;
+        actualizar({ resultado: { ...resumen, importadoEn: new Date().toISOString() }, errorArchivo: null, guardadoEn: null });
       }
     } catch (err) {
       console.error(err);
@@ -299,17 +323,17 @@ const ImportarEquipamientos = ({
     }
   };
 
-  const propsSelector = { inputRef, archivo, onSeleccionar: seleccionar, onImportar: importar, procesando };
+  const propsSelector = { inputRef, archivo, onSeleccionar: seleccionar, onImportar: importar, procesando: procesando || recuperandoBorrador || guardandoBorrador };
   const propsDescargas = {
     onInformativo: () => descargar("informativo"),
     onPlantilla: () => descargar("plantilla"),
-    deshabilitado: procesando || !requisitosListos,
+    deshabilitado: procesando || recuperandoBorrador || !requisitosListos,
     descargando,
   };
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-      <Stack direction="row" alignItems="center" spacing={1}>
+      <Stack direction="row" sx={{ alignItems: "center" }} spacing={1}>
         <Typography variant="h6" sx={{ fontWeight: "bold", color: CELESTE }}>
           IMPORTAR EQUIPAMIENTO DESDE UN ARCHIVO
         </Typography>
@@ -323,8 +347,22 @@ const ImportarEquipamientos = ({
         </Button>
       </Stack>
 
+      {recuperandoBorrador && <Alert severity="info">Recuperando el archivo y la última importación del borrador…</Alert>}
+      {errorBorrador && <Alert severity="warning">{errorBorrador}</Alert>}
+      {archivo && !recuperandoBorrador && <Alert severity="info">
+        <Typography variant="body2"><b>Archivo del borrador:</b> {archivo.name}</Typography>
+        <Typography variant="body2">{estado.guardadoEn ? `Guardado el ${new Date(estado.guardadoEn).toLocaleString("es-AR")}. Puede volver a importarlo sin seleccionarlo de nuevo.` : "Presione GUARDAR BORRADOR para conservar este archivo y el resultado al salir."}</Typography>
+        <Typography variant="body2">Si selecciona otro Excel y guarda el borrador, ese archivo reemplaza al anterior. Seleccionarlo no importa ni elimina equipos.</Typography>
+        <Typography variant="body2">Se conserva una copia del archivo seleccionado. Si lo modifica en Excel, vuelva a seleccionarlo para cargar esa versión.</Typography>
+        <Link component="button" variant="body2" onClick={() => {
+          const url = URL.createObjectURL(archivo);
+          const enlace = document.createElement("a"); enlace.href = url; enlace.download = archivo.name; enlace.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }}>Descargar este archivo</Link>
+      </Alert>}
+
       {hayCambiosSinGuardar && (
-        <Alert severity="warning">Tiene cambios sin guardar. Se guardarán antes de importar el archivo.</Alert>
+        <Alert severity="warning">Tiene cambios manuales. Descargue una plantilla actualizada: si utiliza una anterior a esos cambios, no se importará.</Alert>
       )}
 
       {!resultado && (

@@ -22,7 +22,14 @@ import {
   DialogContent,
   DialogActions,
   Autocomplete,
+  Alert,
 } from "@mui/material";
+import listadoOrigenes from "../../../data/listadoOrigenes.json";
+import masterDb from "../../../data/masterDb.json";
+import {
+  catalogoDeTipologia, esCantidad, claveSeleccionada, origenesSeleccionados,
+  revisarServicios, dependenciasDelOrigen, normalizarOrigen,
+} from "./serviciosEquipamiento";
 
 // Listado mock de centros de diálisis habilitados
 const CENTROS_DIALISIS = [
@@ -46,7 +53,7 @@ import {
 } from "@mui/icons-material";
 
 
-const QuantitySelector = ({ value, onChange }) => {
+const QuantitySelector = ({ value, onChange, readOnly = false, label }) => {
   const hasValue = value > 0;
   return (
     <Box sx={{ display: "flex", alignItems: "center", ml: 1 }}>
@@ -63,6 +70,8 @@ const QuantitySelector = ({ value, onChange }) => {
         <IconButton
           size="small"
           onClick={() => onChange(Math.max(0, value - 1))}
+          disabled={readOnly || value === 0}
+          aria-label={`Quitar uno de ${label}`}
           sx={{ borderRadius: 0, p: 0.2, borderRight: "1px solid #ccc" }}
         >
           <RemoveIcon fontSize="inherit" />
@@ -80,6 +89,8 @@ const QuantitySelector = ({ value, onChange }) => {
         <IconButton
           size="small"
           onClick={() => onChange(value + 1)}
+          disabled={readOnly}
+          aria-label={`Agregar uno de ${label}`}
           sx={{ borderRadius: 0, p: 0.2, borderLeft: "1px solid #ccc" }}
         >
           <AddIcon fontSize="inherit" />
@@ -102,26 +113,44 @@ const getRecognitionColor = (type) => {
   }
 };
 
+/**
+ * @param {{ selectedServices: Record<string, any>, setSelectedServices: Function,
+ * infraSelection: Record<string, any>, setInfraSelection: Function,
+ * onValidationChange?: Function, tipologia?: string, equiposCargados?: any[],
+ * rrhhCargado?: any[], jefesCargados?: any[], readOnly?: boolean }} props
+ */
 const ServicesStep = ({
   selectedServices,
   setSelectedServices,
   infraSelection,
   setInfraSelection,
   onValidationChange,
+  tipologia = "CLÍNICA, SANATORIO U HOSPITAL PRIVADO",
+  equiposCargados = [],
+  rrhhCargado = [],
+  jefesCargados = [],
+  readOnly = false,
 }) => {
   const [activeTab, setActiveTab] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
-  const [masterData, setMasterData] = useState({
-    SERVICIO: [],
-    COMPLEMENTARIO: [],
-    INTERNACION: [],
-    SALA: [],
-    CAMA: [],
-  });
-
-  const [anexoI, setAnexoI] = useState([]);
+  const catalogo = useMemo(() => catalogoDeTipologia(listadoOrigenes.origenes, tipologia), [tipologia]);
+  const categorias = useMemo(() => [
+    { key: "DIFERENCIADO", label: "Servicios diferenciados" },
+    { key: "SERVICIO", label: "Servicio" },
+    { key: "COMPLEMENTARIO", label: "Servicios complementarios" },
+    { key: "INTERNACION", label: "Servicios con internación" },
+    { key: "CONSULTORIO", label: "Tipos de consultorios" },
+    { key: "SALA", label: "Sala" },
+    { key: "CAMA", label: "Camas - Puestos" },
+  ].filter((c) => catalogo.some((o) => o.categoriaId === c.key)), [catalogo]);
+  const masterData = useMemo(() => Object.fromEntries(categorias.map((c) => [c.key,
+    catalogo.filter((o) => o.categoriaId === c.key).sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
+  ])), [catalogo, categorias]);
+  const origenes = useMemo(() => origenesSeleccionados(selectedServices, infraSelection, catalogo), [selectedServices, infraSelection, catalogo]);
+  const [anexoI, setAnexoI] = useState(masterDb.infraestructura);
+  const [bloqueo, setBloqueo] = useState("");
   const [validationErrors, setValidationErrors] = useState([]);
   const [isReviewed, setIsReviewed] = useState(false);
 
@@ -167,46 +196,47 @@ const ServicesStep = ({
   };
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [resOrigenes, resAnexo] = await Promise.all([
-          fetch("http://localhost:3001/origenes"),
-          fetch("http://localhost:3001/infraestructura"),
-        ]);
-        const data = await resOrigenes.json();
-        const rules = await resAnexo.json();
-
-        const sortAlpha = (arr) =>
-          arr.sort((a, b) => a.nombre.localeCompare(b.nombre));
-
-        setAnexoI(rules);
-        setMasterData({
-          SERVICIO: sortAlpha(data.filter((o) => o.categoriaId === "SERVICIO")),
-          COMPLEMENTARIO: sortAlpha(
-            data.filter((o) => o.categoriaId === "COMPLEMENTARIO"),
-          ),
-          INTERNACION: sortAlpha(
-            data.filter((o) => o.categoriaId === "INTERNACION"),
-          ),
-          SALA: sortAlpha(data.filter((o) => o.categoriaId === "SALA")),
-          CAMA: sortAlpha(data.filter((o) => o.categoriaId === "CAMA")),
-        });
-        setLoading(false);
-      } catch (err) {
-        console.error(err);
-        setLoading(false);
-      }
-    };
-    fetchData();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 1500);
+    fetch("http://localhost:3001/infraestructura", { signal: controller.signal })
+      .then((r) => { if (!r.ok) throw new Error("Configuración no disponible"); return r.json(); })
+      .then((rules) => { if (Array.isArray(rules)) setAnexoI(rules); })
+      .catch(() => setAnexoI(masterDb.infraestructura))
+      .finally(() => { clearTimeout(timeout); setLoading(false); });
+    return () => { controller.abort(); clearTimeout(timeout); };
   }, []);
+
+  useEffect(() => {
+    setIsReviewed(false);
+    setValidationErrors([]);
+    onValidationChange?.(false);
+  }, [selectedServices, infraSelection, tipologia]);
+
+  const puedeQuitar = (name) => {
+    if (readOnly) return false;
+    const origen = origenes.find((o) => o.clave === name);
+    const dependencias = origen ? dependenciasDelOrigen(origen, equiposCargados, rrhhCargado, jefesCargados, catalogo) : [];
+    if (dependencias.length) {
+      setBloqueo(`No puede quitar ${origen.nombre}: tiene registros asociados en ${dependencias.join(", ")}. Primero quite esas relaciones en el paso correspondiente.`);
+      return false;
+    }
+    setBloqueo("");
+    return true;
+  };
+
+  const cambiarCantidad = (name, value) => {
+    if (readOnly || (value === 0 && !puedeQuitar(name))) return;
+    setInfraSelection((prev) => ({ ...prev, [name]: value }));
+  };
 
   // Función para eliminar desde el resumen
   const handleRemoveFromSummary = (name, key) => {
+    if (!puedeQuitar(name)) return;
     setIsReviewed(false);
     setValidationErrors([]);
     if (onValidationChange) onValidationChange(false);
 
-    if (key === "SALA" || key === "CAMA") {
+    if (esCantidad(key)) {
       setInfraSelection((prev) => ({ ...prev, [name]: 0 }));
     } else {
       setSelectedServices((prev) => {
@@ -217,70 +247,19 @@ const ServicesStep = ({
     }
   };
 
-  const cartCategories = useMemo(() => {
-    const categories = [
-      { label: "Servicios", items: [], key: "SERVICIO" },
-      { label: "Servicios Complementarios", items: [], key: "COMPLEMENTARIO" },
-      { label: "Servicios con Internación", items: [], key: "INTERNACION" },
-      { label: "Salas", items: [], key: "SALA" },
-      { label: "Camas", items: [], key: "CAMA" },
-    ];
+  const cartCategories = useMemo(() => categorias.map((c) => ({ ...c,
+    items: origenes.filter((o) => o.categoriaId === c.key).map((o) => ({
+      name: o.clave, label: o.nombreBase, qty: esCantidad(o.categoriaId) ? o.cantidad : null, key: c.key,
+    })),
+  })).filter((c) => c.items.length), [categorias, origenes]);
 
-    Object.keys(selectedServices).forEach((name) => {
-      const original = [
-        ...masterData.SERVICIO,
-        ...masterData.COMPLEMENTARIO,
-        ...masterData.INTERNACION,
-      ].find((i) => i.nombre === name);
-      if (original) {
-        const catIndex = categories.findIndex(
-          (c) => c.key === original.categoriaId,
-        );
-        categories[catIndex].items.push({
-          name,
-          qty: null,
-          key: original.categoriaId,
-        });
-      }
-    });
-
-    Object.entries(infraSelection)
-      .filter(([_, qty]) => qty > 0)
-      .forEach(([name, qty]) => {
-        const original = [...masterData.SALA, ...masterData.CAMA].find(
-          (i) => i.nombre === name,
-        );
-        if (original) {
-          const catIndex = categories.findIndex(
-            (c) => c.key === original.categoriaId,
-          );
-          categories[catIndex].items.push({
-            name,
-            qty,
-            key: original.categoriaId,
-          });
-        }
-      });
-
-    return categories.filter((c) => c.items.length > 0);
-  }, [selectedServices, infraSelection, masterData]);
-
-  const tercerizados = Object.entries(selectedServices).filter(
-    ([_, data]) => data?.thirdParty && data?.centro,
-  );
-
-  const currentCategory = [
-    "SERVICIO",
-    "COMPLEMENTARIO",
-    "INTERNACION",
-    "SALA",
-    "CAMA",
-  ][activeTab];
+  const tercerizados = Object.entries(selectedServices).filter(([, data]) => data?.thirdParty && data?.centro);
+  const currentCategory = categorias[activeTab]?.key;
 
   const groupedData = useMemo(() => {
     const list = masterData[currentCategory] || [];
     const filtered = list.filter((item) =>
-      item.nombre.toLowerCase().includes(searchTerm.toLowerCase()),
+      normalizarOrigen(item.nombre).includes(normalizarOrigen(searchTerm)),
     );
     return filtered.reduce((groups, item) => {
       const letter = item.nombre[0].toUpperCase();
@@ -291,6 +270,7 @@ const ServicesStep = ({
   }, [currentCategory, masterData, searchTerm]);
 
   const toggleService = (name) => {
+    if (readOnly || (selectedServices[name] && !puedeQuitar(name))) return;
     setIsReviewed(false);
     setValidationErrors([]);
     if (onValidationChange) onValidationChange(false);
@@ -303,54 +283,13 @@ const ServicesStep = ({
   };
 
   const handleReview = () => {
-    const errors = [];
-    const allSelectedNames = [
-      ...Object.keys(selectedServices),
-      ...Object.keys(infraSelection).filter((n) => infraSelection[n] > 0),
-    ];
-
-    if (allSelectedNames.length === 0) {
-      errors.push(
-        "Tiene que seleccionar por lo menos un servicio, sala o cama para revisar datos",
-      );
-    }
-
-    allSelectedNames.forEach((name) => {
-      const serviceName = name.trim().toUpperCase();
-      const requirements = anexoI.filter(
-        (rule) => rule.origen.trim().toUpperCase() === serviceName,
-      );
-      requirements.forEach((req) => {
-        const target = req.requerida.trim().toUpperCase();
-        if (
-          req.tipoInfra.toUpperCase() === "CAMA" ||
-          req.tipoInfra.toUpperCase() === "SALA"
-        ) {
-          if (
-            (infraSelection[req.requerida] || 0) < (parseInt(req.minimo) || 1)
-          ) {
-            errors.push(
-              `${name} requiere al menos ${req.minimo} de ${req.requerida}`,
-            );
-          }
-        } else {
-          if (
-            !Object.keys(selectedServices).some(
-              (s) => s.trim().toUpperCase() === target,
-            )
-          ) {
-            errors.push(
-              `${name} requiere declarar el servicio ${req.requerida}`,
-            );
-          }
-        }
-      });
+    const errors = revisarServicios(origenes, anexoI, tipologia, catalogo);
+    Object.entries(selectedServices).forEach(([name, data]) => {
+      if (data?.thirdParty && !data.centro) errors.push(`Debe asociar un establecimiento para ${name}.`);
     });
-
     setValidationErrors(errors);
     setIsReviewed(true);
-    if (onValidationChange)
-      onValidationChange(errors.length === 0 && allSelectedNames.length > 0);
+    onValidationChange?.(errors.length === 0);
   };
 
   if (loading)
@@ -366,6 +305,7 @@ const ServicesStep = ({
         SERVICIOS
       </Typography>
 
+      {bloqueo && <Alert severity="warning" onClose={() => setBloqueo("")}>{bloqueo}</Alert>}
       <Box
         sx={{
           display: "flex",
@@ -446,11 +386,7 @@ const ServicesStep = ({
             scrollButtons="auto"
             sx={{ mb: 2, borderBottom: 1, borderColor: "divider" }}
           >
-            <Tab label="Servicios" />
-            <Tab label="Servicios Complementarios" />
-            <Tab label="Servicios con Internación" />
-            <Tab label="Salas" />
-            <Tab label="Camas" />
+            {categorias.map((c) => <Tab key={c.key} label={c.label} />)}
           </Tabs>
 
           <TextField
@@ -460,13 +396,13 @@ const ServicesStep = ({
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             sx={{ mb: 2, bgcolor: "white" }}
-            InputProps={{
+            slotProps={{ input: {
               startAdornment: (
                 <InputAdornment position="start">
                   <SearchIcon />
                 </InputAdornment>
               ),
-            }}
+            } }}
           />
 
           <Box sx={{ maxHeight: "550px", overflowY: "auto", pr: 1 }}>
@@ -488,14 +424,13 @@ const ServicesStep = ({
                   >
                     {letter}
                   </Typography>
-                  <Grid container spacing={1}>
+                  <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(2, minmax(0, 1fr))", xl: "repeat(3, minmax(0, 1fr))" }, gap: 1 }}>
                     {groupedData[letter].map((item) => {
-                      const isSelected =
-                        activeTab < 3
-                          ? !!selectedServices[item.nombre]
-                          : infraSelection[item.nombre] > 0;
+                      const quantity = esCantidad(currentCategory);
+                      const selectionKey = claveSeleccionada(item, quantity ? infraSelection : selectedServices, catalogo);
+                      const isSelected = quantity ? infraSelection[selectionKey] > 0 : !!selectedServices[selectionKey];
                       return (
-                        <Grid item xs={12} md={4} key={item.id}>
+                        <Box key={item.id}>
                           <Box
                             sx={{
                               display: "flex",
@@ -513,11 +448,12 @@ const ServicesStep = ({
                                 minWidth: 0,
                               }}
                             >
-                              {activeTab < 3 && (
+                              {!esCantidad(currentCategory) && (
                                 <Checkbox
                                   size="small"
                                   checked={isSelected}
-                                  onChange={() => toggleService(item.nombre)}
+                                  onChange={() => toggleService(selectionKey)}
+                                  disabled={readOnly}
                                   sx={{
                                     color: getRecognitionColor(item.reconocimiento),
                                     "&.Mui-checked": {
@@ -534,20 +470,20 @@ const ServicesStep = ({
                                 sx={{
                                   fontWeight: isSelected ? "bold" : "normal",
                                   fontSize: "0.7rem",
-                                  ml: activeTab >= 3 ? 1 : 0,
+                                  ml: esCantidad(currentCategory) ? 1 : 0,
                                 }}
                               >
                                 {item.nombre}
                               </Typography>
-                              {activeTab === 1 && isSelected && (
+                              {["COMPLEMENTARIO", "INTERNACION"].includes(currentCategory) && isSelected && (
                                 <FormControlLabel
                                   sx={{ ml: 1, mr: 0, flexShrink: 0 }}
                                   control={
                                     <Switch
                                       size="small"
-                                      checked={!!selectedServices[item.nombre]?.thirdParty}
+                                      checked={!!selectedServices[selectionKey]?.thirdParty}
                                       onChange={(e) =>
-                                        handleToggleTercerizado(item.nombre, e.target.checked)
+                                        handleToggleTercerizado(selectionKey, e.target.checked)
                                       }
                                     />
                                   }
@@ -559,23 +495,19 @@ const ServicesStep = ({
                                 />
                               )}
                             </Box>
-                            {activeTab >= 3 && (
+                            {esCantidad(currentCategory) && (
                               <QuantitySelector
-                                value={infraSelection[item.nombre] || 0}
-                                onChange={(val) => {
-                                  setIsReviewed(false);
-                                  setInfraSelection((p) => ({
-                                    ...p,
-                                    [item.nombre]: val,
-                                  }));
-                                }}
+                                value={infraSelection[selectionKey] || 0}
+                                onChange={(val) => cambiarCantidad(selectionKey, val)}
+                                readOnly={readOnly}
+                                label={item.nombre}
                               />
                             )}
                           </Box>
-                        </Grid>
+                        </Box>
                       );
                     })}
-                  </Grid>
+                  </Box>
                 </Box>
               ))}
           </Box>
@@ -658,7 +590,7 @@ const ServicesStep = ({
                             }}
                             noWrap
                           >
-                            {item.name}{" "}
+                            {item.label || item.name}{" "}
                             {item.qty !== null ? `(x${item.qty})` : ""}
                           </Typography>
                           {/* BOTÓN ELIMINAR DESDE CARRITO */}
