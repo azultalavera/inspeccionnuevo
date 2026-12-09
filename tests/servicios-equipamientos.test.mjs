@@ -368,16 +368,34 @@ test('UTI reconoce Kinesiología y Fisioterapia y muestra una opción selecciona
   assert.ok(revisarServicios(origenes,reglas,tipologia,catalogo).some((e)=>e.includes('KINESIOLOGÍA Y FISIOTERAPIA')));
 });
 
-test('reimportar el mismo Excel, aun después de agregarle filas, no duplica unidades', async () => {
+test('reimportar el mismo Excel reconoce sus filas: sin cambios o se actualiza el mismo equipo', async () => {
   const ctx=contexto({GUARDIA:{}},{}),libro=await generarPlantilla(ctx,[]);
   const hoja=libro.getWorksheet('MARCA_MODELO_SERIE');
-  completarFila(hoja.getRow(2),'CARDIODESFIBRILADOR','REIMPORTAR-1');
+  // 1. Se completa el equipo 1 y se importa.
+  completarFila(hoja.getRow(2),'CARDIODESFIBRILADOR','EQUIPO-1');
   let r=await procesarArchivo(await archivo(libro),ctx,[]);
   assert.equal(r.nuevos,1);
+  // El mismo archivo sin tocar: nada nuevo ni modificado.
+  assert.equal((await procesarArchivo(await archivo(libro),ctx,r.equiposCargados)).errorArchivo,'No hay registros nuevos para importar');
+  // 2. Se agrega el equipo 2 en otra fila: el equipo 1 queda sin cambios, no repetido.
+  completarFila(hoja.getRow(40),'ELECTROCARDIÓGRAFO','EQUIPO-2');
   r=await procesarArchivo(await archivo(libro),ctx,r.equiposCargados);
-  assert.equal(r.errorArchivo,undefined);assert.equal(r.repetidos.length,1);assert.equal(r.nuevos,0);
-  completarFila(hoja.getRow(3),'ELECTROCARDIÓGRAFO','REIMPORTAR-2');
+  assert.equal(r.errorArchivo,undefined);
+  assert.deepEqual([r.nuevos,r.sinCambios,r.repetidos.length],[1,1,0]);
+  // 3. Se edita el equipo 2: se actualiza ese mismo equipo, no se agrega otro.
+  hoja.getRow(40).getCell(5).value='MODELO-NUEVO';
   r=await procesarArchivo(await archivo(libro),ctx,r.equiposCargados);
-  assert.equal(r.errorArchivo,undefined);assert.equal(r.nuevos,1);assert.equal(r.repetidos.length,1);
-  assert.equal(r.equiposCargados.filter((u)=>u.serie==='REIMPORTAR-1').length,1);
+  assert.deepEqual([r.nuevos,r.actualizados,r.sinCambios,r.repetidos.length],[0,1,1,0]);
+  const equipo2=r.equiposCargados.filter((u)=>u.serie==='EQUIPO-2');
+  assert.equal(equipo2.length,1);assert.equal(equipo2[0].modelo,'MODELO-NUEVO');
+  // 4. Si se cambia el tipo de la fila, es otro equipo (el anterior no se borra) y la fila pasa a ser del nuevo.
+  hoja.getRow(40).getCell(2).value='CARDIODESFIBRILADOR';
+  r=await procesarArchivo(await archivo(libro),ctx,r.equiposCargados);
+  assert.equal(r.nuevos,1);
+  assert.equal((await procesarArchivo(await archivo(libro),ctx,r.equiposCargados)).errorArchivo,'No hay registros nuevos para importar');
+  // 5. Una fila copiada con su clave oculta: la copia idéntica es repetida.
+  const copia=hoja.getRow(41); hoja.getRow(2).values.forEach((v,i)=>{ if(i) copia.getCell(i).value=v; });
+  r=await procesarArchivo(await archivo(libro),ctx,r.equiposCargados);
+  assert.equal(r.repetidos.length,1);assert.equal(r.repetidos[0].fila,41);
+  assert.equal(r.equiposCargados.filter((u)=>u.serie==='EQUIPO-1').length,1);
 });

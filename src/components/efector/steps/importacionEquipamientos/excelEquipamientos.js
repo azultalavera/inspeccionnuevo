@@ -597,6 +597,17 @@ const construirLibroPlantilla = async (ctx, { filasMMS, filasSE, noProcesados = 
     error,
   });
 
+  // Cada fila de MARCA_MODELO_SERIE lleva una clave en la columna oculta ID (las de equipos ya cargados,
+  // la del equipo). Así, si el Efector completa una fila, la importa y después vuelve a importar el mismo
+  // archivo, esa fila se reconoce: sin cambios si no la tocó, o se actualiza el mismo equipo si la editó.
+  if (!noProcesados) {
+    const lote = nuevoId("F");
+    for (let r = 2; r <= FILAS_CON_LISTAS; r++) {
+      const celda = hojaMMS.getRow(r).getCell("id");
+      if (!celda.value) celda.value = `${lote}-${r}`;
+    }
+  }
+
   for (let r = 2; r <= FILAS_CON_LISTAS; r++) {
     hojaMMS.getCell(r, 1).dataValidation = validacionLista(listaOrigenes, "Elija un origen de la lista.");
     hojaMMS.getCell(r, 2).dataValidation = validacionLista(listaTipos, "Elija un tipo de equipo de la lista u OTRO.");
@@ -740,7 +751,8 @@ export const procesarArchivo = async (archivo, ctx, equiposActuales) => {
   const filasMMS = leerFilas(hojaMMS, mapaMMS);
   const filasSE = leerFilas(hojaSE, mapaSE);
 
-  const tieneAlgo = (d) => Object.entries(d).some(([k, v]) => k !== "error" && v !== "");
+  // La clave oculta (ID) sola no hace que una fila tenga datos.
+  const tieneAlgo = (d) => Object.entries(d).some(([k, v]) => k !== "error" && k !== "id" && v !== "");
   // Fila vacía: sin MARCA, MODELO ni SERIE (MMS) o sin CANTIDAD DECLARADA (SE).
   const completaMMS = (d) => !!d.marca || !!d.modelo || !!d.serie;
   const completaSE = (d) => !!d.declarada;
@@ -876,10 +888,14 @@ export const procesarArchivo = async (archivo, ctx, equiposActuales) => {
       numeroPM: d.pm.toUpperCase(),
     };
 
-    // Fila precargada de un equipo ya cargado: la reconoce la columna oculta ID.
+    // Fila de un equipo ya cargado: la reconoce la columna oculta ID. Puede ser la clave del equipo
+    // (fila precargada) o la clave de la fila con la que se importó (mismo archivo importado otra vez).
     let propia = null;
-    if (d.id && !idsUsados.has(d.id)) {
-      propia = cargados.find((c) => claveUnidad(c) === d.id && !esUnidadSoloExistencia(c) && unidadConDatos(c)) || null;
+    const claveLibre = d.id && !idsUsados.has(d.id) ? d.id : null;
+    if (claveLibre) {
+      const candidata = (c) => !esUnidadSoloExistencia(c) && unidadConDatos(c);
+      propia = cargados.find((c) => c.claveFila === d.id && candidata(c))
+        || cargados.find((c) => claveUnidad(c) === d.id && candidata(c)) || null;
       if (propia && !(mismoOrigen(ctx, propia.origen, origen.nombre) && normalizar(propia.equipamiento) === normalizar(nombreEquipo)))
         propia = null; // cambió el origen o el equipo: se toma como un equipo nuevo
       if (propia) idsUsados.add(d.id);
@@ -909,10 +925,12 @@ export const procesarArchivo = async (archivo, ctx, equiposActuales) => {
       ? cargados.find((c) => perteneceAlRequisito(ctx, c, requisito) && !esUnidadSoloExistencia(c) && !unidadConDatos(c))
       : null;
 
+    // El equipo nuevo queda asociado a la clave de su fila, para reconocerla si se vuelve a importar el archivo.
+    const conClave = claveLibre ? { claveFila: claveLibre } : {};
     let nueva;
     if (lugarVacio) {
       // Ocupa la primera unidad "Pendiente de carga" que quedó vacía
-      nueva = { ...lugarVacio, ...datosUnidad, origenCarga: "IMPORTACION" };
+      nueva = { ...lugarVacio, ...datosUnidad, ...conClave, origenCarga: "IMPORTACION" };
       cargados = cargados.map((c) => (c === lugarVacio ? nueva : c));
     } else if (requisito) {
       const cargadasDelRequisito = cargados.filter((c) => perteneceAlRequisito(ctx, c, requisito) && unidadConDatos(c)).length;
@@ -925,6 +943,7 @@ export const procesarArchivo = async (archivo, ctx, equiposActuales) => {
         ...datosUnidad,
         isExtra: !hayPendientes, // sin pendientes: unidad extra del mismo equipo
         soloExistencia: false,
+        ...conClave,
         origenCarga: "IMPORTACION",
       };
       cargados.push(nueva);
@@ -938,9 +957,15 @@ export const procesarArchivo = async (archivo, ctx, equiposActuales) => {
         ...datosUnidad,
         isExtra: true,
         soloExistencia: false,
+        ...conClave,
         origenCarga: "IMPORTACION",
       };
       cargados.push(nueva);
+    }
+    if (claveLibre) {
+      // La fila ahora es de este equipo (por ejemplo, si se le cambió el tipo): ningún otro conserva su clave.
+      idsUsados.add(claveLibre);
+      cargados = cargados.map((c) => (c !== nueva && c.claveFila === claveLibre ? (({ claveFila, ...resto }) => resto)(c) : c));
     }
     filaDeUnidad.set(nueva.subId, fila.numero);
     nuevos++;

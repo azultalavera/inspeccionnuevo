@@ -423,9 +423,12 @@ const EquipamientosLabV3 = ({
       const sinEste = prev.filter(
         (c) => !(c.id === form.id && c.subId === form.subId),
       );
+      // Se conserva la clave de la fila del Excel con la que se importó el equipo (si la tiene).
+      const anterior = prev.find((c) => c.id === form.id && c.subId === form.subId);
       return [
         ...sinEste,
         {
+          ...(anterior?.claveFila ? { claveFila: anterior.claveFila } : {}),
           ...form,
           equipamiento: finalEquipamiento,
           marca: form.soloExistencia ? "SÓLO EXISTENCIA" : form.marca,
