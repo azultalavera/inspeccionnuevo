@@ -98,6 +98,22 @@ function StepIconCustom(props: any) {
   );
 }
 
+// Precarga del prototipo: tres servicios que ya pasan REVISAR DATOS (GUARDIA pide SHOCK ROOM y
+// USO TRANSITORIO). Al cambiar VERSION_PRECARGA se descarta lo guardado en el navegador una vez
+// y se vuelve a esta precarga.
+const VERSION_PRECARGA = "3-servicios";
+const PRECARGA = {
+  servicios: ["GUARDIA", "UNIDAD CORONARIA", "FARMACIA"],
+  infraestructura: {
+    "Camas de Unidad Coronaria (UCO)": 6,
+    "SHOCK ROOM": 1,
+    "USO TRANSITORIO (Guardia, Onco, CA Quirurg)": 2,
+  },
+};
+// RRHH y jefes de ejemplo solo de los orígenes precargados; el equipamiento arranca vacío.
+const RRHH_PRECARGA = DEFAULT_EFECTOR_DATA.rrhh.filter((r) => PRECARGA.servicios.includes(r.origen));
+const JEFES_PRECARGA = DEFAULT_EFECTOR_DATA.jefes.filter((j) => PRECARGA.servicios.includes(j.origen));
+
 const STEPS = [
   { label: "Arquitectura", icon: 1 },
   { label: "Establecimiento", icon: 2 },
@@ -131,6 +147,9 @@ export default function FormularioHabilitacion() {
   }, [tramites, id]);
 
   const [activeStep, setActiveStep] = useState(0);
+  // Lo guardado en el navegador se usa solo si corresponde a la precarga vigente.
+  const [precargaVigente] = useState(() => localStorage.getItem(`efector_precarga_${tramite.id}`) === VERSION_PRECARGA);
+  const guardado = (clave: string) => (precargaVigente ? localStorage.getItem(`efector_${clave}_${tramite.id}`) : null);
   const borradorArchivo = useBorradorImportacion(tramite.id);
   const [serviciosValidos, setServiciosValidos] = useState(false);
   const [equiposValidos, setEquiposValidos] = useState(false);
@@ -163,7 +182,7 @@ export default function FormularioHabilitacion() {
 
   // Paso 3: Servicios
   const [selectedServices, setSelectedServices] = useState<Record<string, { thirdParty: boolean }>>(() => {
-    const saved = localStorage.getItem(`efector_servicios_${tramite.id}`);
+    const saved = guardado("servicios");
     if (saved) {
       try {
         const arr = JSON.parse(saved);
@@ -176,33 +195,33 @@ export default function FormularioHabilitacion() {
       } catch (e) {}
     }
     const defaultServices: Record<string, { thirdParty: boolean }> = {};
-    DEFAULT_EFECTOR_DATA.servicios.forEach((nombre) => {
+    PRECARGA.servicios.forEach((nombre) => {
       defaultServices[nombre] = { thirdParty: false };
     });
     return defaultServices;
   });
 
   const [infraSelection, setInfraSelection] = useState<Record<string, any>>(() => {
-    const saved = localStorage.getItem(`efector_infra_${tramite.id}`);
-    return saved ? JSON.parse(saved) : DEFAULT_EFECTOR_DATA.infraestructura;
+    const saved = guardado("infra");
+    return saved ? JSON.parse(saved) : { ...PRECARGA.infraestructura };
   });
 
   // Paso 4: Recursos Humanos
   const [rrhhCargado, setRrhhCargado] = useState<any[]>(() => {
-    const saved = localStorage.getItem(`efector_rrhh_${tramite.id}`);
-    return saved ? JSON.parse(saved) : DEFAULT_EFECTOR_DATA.rrhh;
+    const saved = guardado("rrhh");
+    return saved ? JSON.parse(saved) : RRHH_PRECARGA;
   });
 
   // Paso 5: Jefe de Servicio
   const [jefesCargados, setJefesCargados] = useState<any[]>(() => {
-    const saved = localStorage.getItem(`efector_jefes_${tramite.id}`);
-    return saved ? JSON.parse(saved) : DEFAULT_EFECTOR_DATA.jefes;
+    const saved = guardado("jefes");
+    return saved ? JSON.parse(saved) : JEFES_PRECARGA;
   });
 
   // Paso 6: Equipamientos
   const [equiposCargados, setEquiposCargados] = useState<any[]>(() => {
-    const saved = localStorage.getItem(`efector_equipos_${tramite.id}`);
-    return saved ? JSON.parse(saved) : DEFAULT_EFECTOR_DATA.equipamientos;
+    const saved = guardado("equipos");
+    return saved ? JSON.parse(saved) : [];
   });
 
   // Paso 7: Documentación
@@ -217,6 +236,7 @@ export default function FormularioHabilitacion() {
   // Persistencia en LocalStorage
   useEffect(() => {
     if (!tramite.id) return;
+    localStorage.setItem(`efector_precarga_${tramite.id}`, VERSION_PRECARGA);
     localStorage.setItem(`efector_servicios_${tramite.id}`, JSON.stringify(selectedServices));
     localStorage.setItem(`efector_infra_${tramite.id}`, JSON.stringify(infraSelection));
     localStorage.setItem(`efector_equipos_${tramite.id}`, JSON.stringify(equiposCargados));

@@ -41,7 +41,7 @@ export const almacenArchivos = {
   },
 };
 
-export const nuevoBorradorImportacion = () => ({ archivo: null, resultado: null, errorArchivo: null, pestana: 0, guardadoEn: null, reimportaciones: {}, procesandoImportacion: false });
+export const nuevoBorradorImportacion = () => ({ archivo: null, resultado: null, errorArchivo: null, pestana: 0, guardadoEn: null, procesandoImportacion: false });
 
 export const guardarBorradorImportacion = async (idTramite, estado, almacen = almacenArchivos) => {
   const archivo = estado.archivo;
@@ -66,11 +66,4 @@ export const recuperarBorradorImportacion = async (idTramite, almacen = almacenA
     ...nuevoBorradorImportacion(), ...registro,
     archivo: archivo ? new File([archivo.contenido], archivo.nombre, { type: archivo.tipo, lastModified: archivo.ultimaModificacion }) : null,
   };
-};
-
-export const registrarReimportacion = (historial = {}, control) => {
-  if (!control) return historial;
-  const entradas = Object.entries(historial).filter(([clave]) => clave !== control.clave);
-  entradas.push([control.clave, control.revision]);
-  return Object.fromEntries(entradas.slice(-30));
 };

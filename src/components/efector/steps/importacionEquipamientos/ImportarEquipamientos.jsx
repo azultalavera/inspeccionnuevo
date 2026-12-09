@@ -11,6 +11,7 @@ import {
   Link,
   Paper,
   Stack,
+  Tab,
   Table,
   TableBody,
   TableCell,
@@ -18,6 +19,7 @@ import {
   TableHead,
   TablePagination,
   TableRow,
+  Tabs,
   Typography,
 } from "@mui/material";
 import {
@@ -31,7 +33,7 @@ import {
 } from "@mui/icons-material";
 import {
   descargarLibro,
-  generarArchivoErrores,
+  generarArchivoNoProcesados,
   generarInformativo,
   generarPlantilla,
   LIMITES,
@@ -70,6 +72,13 @@ const BotonesDescarga = ({ onInformativo, onPlantilla, deshabilitado, descargand
   </Stack>
 );
 
+// Aviso de servicios que cambiaron desde que se descargó la plantilla.
+const textoCambiosServicios = ({ agregados = [], quitados = [], cantidades = [] }) => [
+  agregados.length ? `se agregó ${agregados.join(", ")}` : null,
+  quitados.length ? `se quitó ${quitados.join(", ")}` : null,
+  ...cantidades.map((c) => `${c.nombre} pasó de ${c.antes} a ${c.ahora}`),
+].filter(Boolean).join("; ");
+
 const SelectorArchivo = ({ inputRef, archivo, onSeleccionar, onImportar, procesando }) => (
   <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", flexWrap: "wrap" }} useFlexGap>
     <input
@@ -77,7 +86,7 @@ const SelectorArchivo = ({ inputRef, archivo, onSeleccionar, onImportar, procesa
       type="file"
       accept=".xlsx"
       hidden
-      onChange={(e) => onSeleccionar(e.target.files?.[0] ?? null)}
+      onChange={(e) => { onSeleccionar(e.target.files?.[0] ?? null); e.target.value = ""; }}
     />
     <Button
       variant="outlined"
@@ -108,13 +117,13 @@ const SelectorArchivo = ({ inputRef, archivo, onSeleccionar, onImportar, procesa
   </Stack>
 );
 
-export const ResultadoImportacion = ({ resultado, onIrACargaManual }) => {
-  const { nuevos, actualizados, sinCambios, pendientesOmitidos, errores } = resultado;
+export const ResultadoImportacion = ({ resultado, onIrACargaManual, onDescargarNoProcesados, descargando }) => {
+  const { nuevos, actualizados, sinCambios, errores, repetidos = [], cambiosServicios } = resultado;
   const contadores = [
-    ["Nuevos", nuevos, "#2e7d32"], ["Actualizados", actualizados, AZUL],
-    ["Sin cambios", sinCambios, "#475569"], ["Pendientes omitidos", pendientesOmitidos, "#9a6700"],
-    ["Registros con error", errores.length, "#c62828"],
+    ["Nuevos", nuevos, "#2e7d32"], ["Actualizados", actualizados, AZUL], ["Sin cambios", sinCambios, "#475569"],
+    ["Con errores", errores.length, "#c62828"], ["Repetidos", repetidos.length, "#6a1b9a"],
   ];
+  const hayNoProcesados = errores.length + repetidos.length > 0;
   return (
     <Stack spacing={1.5}>
       <Typography sx={{ color: AZUL, fontWeight: 700 }}>Resultado de la última importación</Typography>
@@ -127,14 +136,106 @@ export const ResultadoImportacion = ({ resultado, onIrACargaManual }) => {
           </Paper>
         ))}
       </Stack>
-      {!!pendientesOmitidos && <Alert severity="warning">Se omitieron {pendientesOmitidos} filas precargadas sin completar. Los equipos obligatorios de esas filas siguen pendientes: revise los faltantes para poder avanzar.</Alert>}
-      {!!sinCambios && <Typography variant="body2">{sinCambios} registros ya coincidían con lo declarado y se conservaron.</Typography>}
-      {!!errores.length && <Alert severity="error">No se aplicaron los registros con error. Revise los campos indicados; puede descargar esas filas, corregirlas y volver a importarlas.</Alert>}
-      <Typography variant="body2" sx={{ color: "#475569" }}>
-        Los contadores corresponden a filas del Excel; una fila de Solo existencia puede declarar varias unidades.
-      </Typography>
+      {cambiosServicios && (
+        <Alert severity="info">
+          Los servicios cambiaron desde que descargó la plantilla: {textoCambiosServicios(cambiosServicios)}.
+          Las filas de orígenes que ya no están declarados no se cargaron. Para tener las filas precargadas al día, descargue una plantilla nueva.
+        </Alert>
+      )}
+      {/* Un solo mensaje con qué hacer; los números están en los recuadros. */}
+      {hayNoProcesados ? (
+        <Alert
+          severity="warning"
+          action={(
+            <Button color="inherit" size="small" startIcon={<DownloadIcon />} onClick={onDescargarNoProcesados} disabled={!!descargando} sx={{ fontWeight: "bold", whiteSpace: "nowrap" }}>
+              {descargando === "noProcesados" ? "Generando…" : "DESCARGAR FILAS NO PROCESADAS"}
+            </Button>
+          )}
+        >
+          Hay filas que no se cargaron. Descárguelas, corríjalas según la columna MOTIVO y vuelva a importar ese archivo.
+          Lo que ya se cargó se conserva.
+        </Alert>
+      ) : (
+        <Alert severity="success">Se cargaron todas las filas con datos. En el panel ORÍGENES puede ver qué falta completar.</Alert>
+      )}
       <Link component="button" variant="body2" onClick={onIrACargaManual} sx={{ fontWeight: 600, alignSelf: "flex-start" }}>Ver el equipamiento y los faltantes en CARGA MANUAL</Link>
     </Stack>
+  );
+};
+
+const encabezadoTabla = { "& th": { color: AZUL, fontWeight: "bold", fontSize: "0.75rem", bgcolor: "#f8fafc" } };
+
+export const TablaRepetidos = ({ repetidos }) => {
+  const [pagina, setPagina] = useState(0);
+  const visibles = repetidos.slice(pagina * FILAS_POR_PAGINA, (pagina + 1) * FILAS_POR_PAGINA);
+  const celda = { color: "#6a1b9a", fontSize: "0.78rem" };
+  return (
+    <Box>
+      <TableContainer component={Paper} variant="outlined">
+        <Table size="small">
+          <TableHead>
+            <TableRow sx={encabezadoTabla}>
+              <TableCell>HOJA</TableCell>
+              <TableCell align="center">FILA</TableCell>
+              <TableCell>ORIGEN</TableCell>
+              <TableCell>TIPO DE EQUIPO</TableCell>
+              <TableCell>MARCA</TableCell>
+              <TableCell>MODELO</TableCell>
+              <TableCell>SERIE</TableCell>
+              <TableCell>IGUAL A</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {visibles.map((r) => (
+              <TableRow key={`${r.hoja}-${r.fila}`}>
+                <TableCell sx={celda}>{r.hoja}</TableCell>
+                <TableCell align="center" sx={celda}>{r.fila}</TableCell>
+                <TableCell sx={celda}>{r.origen}</TableCell>
+                <TableCell sx={celda}>{r.tipo}</TableCell>
+                <TableCell sx={celda}>{r.marca}</TableCell>
+                <TableCell sx={celda}>{r.modelo}</TableCell>
+                <TableCell sx={celda}>{r.serie}</TableCell>
+                <TableCell sx={{ ...celda, fontWeight: 600 }}>{r.igualA}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+      {repetidos.length > FILAS_POR_PAGINA && (
+        <TablePagination
+          component="div"
+          count={repetidos.length}
+          page={pagina}
+          onPageChange={(_, p) => setPagina(p)}
+          rowsPerPage={FILAS_POR_PAGINA}
+          rowsPerPageOptions={[FILAS_POR_PAGINA]}
+          labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count}`}
+        />
+      )}
+    </Box>
+  );
+};
+
+/** Solapas del resultado: equipos con errores y equipos repetidos. Ninguno de los dos se cargó. */
+export const SolapasNoCargados = ({ errores, repetidos = [] }) => {
+  const [solapa, setSolapa] = useState(errores.length ? 0 : 1);
+  if (!errores.length && !repetidos.length) return null;
+  return (
+    <Box sx={{ mt: 1 }}>
+      <Typography align="center" sx={{ fontWeight: "bold", fontSize: "1.05rem", my: 1, color: "#1e293b" }}>
+        Equipos que no se cargaron
+      </Typography>
+      <Tabs value={solapa} onChange={(_, v) => setSolapa(v)} sx={{ mb: 1.5, borderBottom: 1, borderColor: "divider" }}>
+        <Tab label={`CON ERRORES (${errores.length})`} sx={{ fontWeight: "bold" }} />
+        <Tab label={`REPETIDOS (${repetidos.length})`} sx={{ fontWeight: "bold" }} />
+      </Tabs>
+      {solapa === 0 && (errores.length
+        ? <TablaFilasErroneas errores={errores} />
+        : <Typography variant="body2" sx={{ color: "#475569" }}>No hay equipos con errores.</Typography>)}
+      {solapa === 1 && (repetidos.length
+        ? <TablaRepetidos repetidos={repetidos} />
+        : <Typography variant="body2" sx={{ color: "#475569" }}>No hay equipos repetidos.</Typography>)}
+    </Box>
   );
 };
 
@@ -145,9 +246,6 @@ export const TablaFilasErroneas = ({ errores }) => {
 
   return (
     <Box>
-      <Typography align="center" sx={{ fontWeight: "bold", fontSize: "1.05rem", my: 1.5, color: "#1e293b" }}>
-        Filas erróneas
-      </Typography>
       <TableContainer component={Paper} variant="outlined">
         <Table size="small">
           <TableHead>
@@ -210,13 +308,14 @@ const DialogoAyuda = ({ open, onClose }) => (
           Complete la hoja <b>MARCA_MODELO_SERIE</b> (una fila por unidad) y la hoja <b>SOLO_EXISTENCIA</b> (una fila por
           equipo, con la cantidad).
         </li>
+        <li>Guarde el archivo como .xlsx, presione <b>SELECCIONAR ARCHIVO</b>, elíjalo y presione <b>IMPORTAR</b>.</li>
         <li>
-          Seleccione el archivo y presione <b>IMPORTAR</b>. Si hay filas con error, descárguelas, corríjalas y vuelva a
-          importar el mismo archivo.
+          Si hay filas que no se cargaron (con error o repetidas), presione <b>DESCARGAR FILAS NO PROCESADAS</b>: es un
+          Excel con solo esas filas y la columna MOTIVO al final. Corríjalas y vuelva a importar ese archivo.
         </li>
+        <li>Las filas vacías no se importan ni se cuentan. Lo que falte cargar se ve en el panel ORÍGENES.</li>
         <li>La importación no elimina equipos. Para eliminar, use la pestaña CARGA MANUAL.</li>
-        <li>Si modifica Servicios o el equipamiento después de descargar la plantilla, descargue una nueva antes de importar.</li>
-        <li>Las filas sin empezar se omiten y los requisitos siguen pendientes. Las filas empezadas deben tener completos los campos obligatorios; PM es opcional.</li>
+        <li>La guía paso a paso completa está en la hoja INSTRUCCIONES de la plantilla y del Excel informativo.</li>
         <li>GUARDAR BORRADOR conserva una copia del archivo seleccionado y el último resultado. Si edita el Excel fuera de la página, vuelva a seleccionarlo para cargar esa versión.</li>
       </Stack>
     </DialogContent>
@@ -249,9 +348,9 @@ const ImportarEquipamientos = ({
   const [borradorLocal, setBorradorLocal] = useState(nuevoBorradorImportacion);
   const estado = borrador || borradorLocal;
   const actualizar = (cambios) => onActualizarBorrador ? onActualizarBorrador(cambios) : setBorradorLocal((anterior) => ({ ...anterior, ...cambios }));
-  const { archivo, errorArchivo, resultado } = estado;
+  const { archivo, archivoAnterior, errorArchivo, resultado } = estado;
   const setErrorArchivo = (valor) => actualizar({ errorArchivo: valor });
-  const setResultado = (valor) => actualizar({ resultado: valor });
+
   const [procesando, setProcesando] = useState(false);
   useEffect(() => {
     onActualizarBorrador?.({ procesandoImportacion: procesando });
@@ -259,6 +358,7 @@ const ImportarEquipamientos = ({
   }, [procesando, onActualizarBorrador]);
   const [descargando, setDescargando] = useState(null);
   const [ayudaAbierta, setAyudaAbierta] = useState(false);
+  const [avisoDescarga, setAvisoDescarga] = useState(null);
   const activo = useRef(true);
   const inventarioActual = useRef(equiposCargados);
   inventarioActual.current = equiposCargados;
@@ -270,10 +370,14 @@ const ImportarEquipamientos = ({
 
   const descargar = async (tipo) => {
     setDescargando(tipo);
+    setAvisoDescarga(null);
     try {
       if (tipo === "informativo") await descargarLibro(await generarInformativo(contexto), nombres.informativo);
       if (tipo === "plantilla") await descargarLibro(await generarPlantilla(contexto, equiposCargados), nombres.plantilla);
-      if (tipo === "errores") await descargarLibro(await generarArchivoErrores(contexto, resultado.errores, equiposCargados), nombres.errores);
+      if (tipo === "noProcesados") await descargarLibro(await generarArchivoNoProcesados(contexto, resultado), nombres.noProcesados);
+    } catch (err) {
+      console.error(err);
+      setAvisoDescarga("No se pudo generar el archivo. Intente nuevamente; no hace falta volver a importar.");
     } finally {
       setDescargando(null);
     }
@@ -285,11 +389,13 @@ const ImportarEquipamientos = ({
       setErrorArchivo(`Seleccione un archivo .xlsx de hasta ${LIMITES.maxBytes / 1024 / 1024} MB. Se conserva el archivo anterior.`);
       return;
     }
-    actualizar({ archivo: file, errorArchivo: null, resultado: null, guardadoEn: null });
+    setAvisoDescarga(null);
+    // Se recuerda el archivo anterior: si el nuevo se rechaza entero, se vuelve a ese.
+    actualizar({ archivo: file, archivoAnterior: archivo || null, errorArchivo: null, resultado: null, guardadoEn: null });
   };
 
   const importar = async () => {
-    if (!archivo) return;
+    if (!archivo) { setErrorArchivo("Seleccione un archivo Excel para importar equipamientos."); return; }
     setProcesando(true);
     setErrorArchivo(null);
     const revisionInicial = revisionInventario(equiposCargados);
@@ -298,21 +404,25 @@ const ImportarEquipamientos = ({
       const r = await procesarArchivo(archivo, contexto, equiposCargados);
       if (!activo.current) return;
       if (contextoActual.current.permiteEditar === false || revisionServicios(contextoActual.current) !== serviciosIniciales) {
-        setErrorArchivo("Los servicios o los permisos del trámite cambiaron durante la importación. No se aplicó el archivo. Descargue una plantilla actualizada.");
+        setErrorArchivo("Los servicios o los permisos del trámite cambiaron durante la importación. No se aplicó el archivo. Vuelva a importarlo.");
         return;
       }
       if (revisionInventario(inventarioActual.current) !== revisionInicial) {
-        setErrorArchivo("El equipamiento cambió durante la importación. No se aplicó el archivo. Descargue una plantilla actualizada.");
+        setErrorArchivo("El equipamiento cambió durante la importación. No se aplicó el archivo. Vuelva a importarlo.");
         return;
       }
       if (r.errorArchivo) {
-        setResultado(null);
-        setErrorArchivo(r.errorArchivo);
+        actualizar({
+          resultado: null,
+          archivo: archivoAnterior || archivo,
+          archivoAnterior: null,
+          errorArchivo: `${archivo.name}: ${r.errorArchivo.replace(/\.$/, "")}. No se procesó ninguna fila del archivo.${archivoAnterior ? ` Se conserva el archivo seleccionado anteriormente (${archivoAnterior.name}).` : ""}`,
+        });
       } else {
         if (hayCambiosSinGuardar) onGuardarPendientes();
-        onImportado(r.equiposCargados, r.controlReimportacion);
-        const { equiposCargados: equipos, controlReimportacion: control, ...resumen } = r;
-        actualizar({ resultado: { ...resumen, importadoEn: new Date().toISOString() }, errorArchivo: null, guardadoEn: null });
+        onImportado(r.equiposCargados);
+        const { equiposCargados: equipos, ...resumen } = r;
+        actualizar({ resultado: { ...resumen, importadoEn: new Date().toISOString() }, archivoAnterior: null, errorArchivo: null, guardadoEn: null });
       }
     } catch (err) {
       console.error(err);
@@ -349,6 +459,7 @@ const ImportarEquipamientos = ({
 
       {recuperandoBorrador && <Alert severity="info">Recuperando el archivo y la última importación del borrador…</Alert>}
       {errorBorrador && <Alert severity="warning">{errorBorrador}</Alert>}
+      {avisoDescarga && <Alert severity="warning">{avisoDescarga}</Alert>}
       {archivo && !recuperandoBorrador && <Alert severity="info">
         <Typography variant="body2"><b>Archivo del borrador:</b> {archivo.name}</Typography>
         <Typography variant="body2">{estado.guardadoEn ? `Guardado el ${new Date(estado.guardadoEn).toLocaleString("es-AR")}. Puede volver a importarlo sin seleccionarlo de nuevo.` : "Presione GUARDAR BORRADOR para conservar este archivo y el resultado al salir."}</Typography>
@@ -362,7 +473,7 @@ const ImportarEquipamientos = ({
       </Alert>}
 
       {hayCambiosSinGuardar && (
-        <Alert severity="warning">Tiene cambios manuales. Descargue una plantilla actualizada: si utiliza una anterior a esos cambios, no se importará.</Alert>
+        <Alert severity="warning">Tiene cambios sin guardar. Se guardarán antes de importar el archivo.</Alert>
       )}
 
       {!resultado && (
@@ -398,8 +509,9 @@ const ImportarEquipamientos = ({
 
       {resultado && (
         <Paper variant="outlined" sx={{ p: 2.5, display: "flex", flexDirection: "column", gap: 1 }}>
-          <ResultadoImportacion resultado={resultado} onIrACargaManual={onIrACargaManual} />
-          {resultado.errores.length > 0 && <TablaFilasErroneas key={resultado.errores.length} errores={resultado.errores} />}
+          <ResultadoImportacion resultado={resultado} onIrACargaManual={onIrACargaManual}
+            onDescargarNoProcesados={() => descargar("noProcesados")} descargando={descargando} />
+          <SolapasNoCargados key={resultado.importadoEn} errores={resultado.errores} repetidos={resultado.repetidos} />
 
           {/* Barra de botones (Documento de estilo, "Importación de recursos") */}
           <Box
@@ -415,28 +527,12 @@ const ImportarEquipamientos = ({
               flexWrap: "wrap",
             }}
           >
-            <Stack direction="row" spacing={1.5} alignItems="center">
+            <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
               <InfoOutlinedIcon sx={{ color: AZUL }} />
               <BotonesDescarga {...propsDescargas} />
             </Stack>
-            <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
+            <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", flexWrap: "wrap" }} useFlexGap>
               <SelectorArchivo {...propsSelector} />
-              {resultado.errores.length > 0 && (
-                <Stack alignItems="center" spacing={0.25}>
-                  <Typography variant="caption" sx={{ color: AZUL, display: "flex", alignItems: "center", gap: 0.5 }}>
-                    <DownloadIcon sx={{ fontSize: 16 }} /> Descargar registros con error
-                  </Typography>
-                  <Button
-                    variant="contained"
-                    size="small"
-                    onClick={() => descargar("errores")}
-                    disabled={procesando || !!descargando}
-                    sx={{ fontWeight: "bold", bgcolor: "#1976d2" }}
-                  >
-                    {descargando === "errores" ? "Generando…" : "DESCARGAR"}
-                  </Button>
-                </Stack>
-              )}
             </Stack>
           </Box>
         </Paper>

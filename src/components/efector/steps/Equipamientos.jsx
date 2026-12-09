@@ -35,9 +35,9 @@ import ImportarEquipamientos from "./importacionEquipamientos/ImportarEquipamien
 import { construirContexto, normalizar } from "./importacionEquipamientos/excelEquipamientos";
 import listadoOrigenes from "../../../data/listadoOrigenes.json";
 import masterDb from "../../../data/masterDb.json";
-import { catalogoDeTipologia, origenesSeleccionados, calcularRequisitosEquipamiento } from "./serviciosEquipamiento";
-import { validarDatosUnidad, ordenarEquipamientos } from "./validacionEquipamiento";
-import { registrarReimportacion } from "./importacionEquipamientos/borradorImportacion";
+import listadoEquipos from "../../../data/listadoEquipos.json";
+import { catalogoDeTipologia, origenesSeleccionados, calcularRequisitosEquipamiento, tiposDeEquipoDelTramite } from "./serviciosEquipamiento";
+import { validarDatosUnidad, ordenarEquipamientos, camposRequeridos, unidadTieneDatos, mismosDatosDeUnidad, esDatoVacio, validarEquipamientosRegistrados } from "./validacionEquipamiento";
 import {
   Edit as EditIcon,
   Add as AddIcon,
@@ -122,7 +122,7 @@ const EquipamientosLabV3 = ({
   const [openModal, setOpenModal] = useState(false);
   const [isExtraMode, setIsExtraMode] = useState(false);
   const [todosLosEquiposFullDB, setTodosLosEquiposFullDB] = useState(masterDb.equipamientos);
-  const todosLosEquiposDB = useMemo(() => [...new Set(todosLosEquiposFullDB.map((e) => e.equipamiento))], [todosLosEquiposFullDB]);
+
   const [expandedRow, setExpandedRow] = useState(null);
   const [expandedRevision, setExpandedRevision] = useState({});
 
@@ -132,11 +132,26 @@ const EquipamientosLabV3 = ({
   const origenesActivos = useMemo(() => origenesSeleccionados(selectedServices, infraSelection, catalogoOrigenes), [selectedServices, infraSelection, catalogoOrigenes]);
   const serviceNames = useMemo(() => origenesActivos.map((o) => o.clave), [origenesActivos]);
   const requisitosDB = useMemo(() => calcularRequisitosEquipamiento(todosLosEquiposFullDB, origenesActivos, tipologia), [todosLosEquiposFullDB, origenesActivos, tipologia]);
+  // Tipos de equipo que se pueden declarar (carga manual y Excel): el listado oficial de la tipología
+  // más los equipos requeridos del trámite que no figuran en él.
+  const tiposDeEquipo = useMemo(() => tiposDeEquipoDelTramite(listadoEquipos, tipologia, requisitosDB), [tipologia, requisitosDB]);
+  const todosLosEquiposDB = useMemo(() => tiposDeEquipo.map((e) => e.equipamiento), [tiposDeEquipo]);
+  const tipoDeEquipo = (nombre) => tiposDeEquipo.find((e) => normalizar(e.equipamiento) === normalizar(nombre));
   const esUnidadValida = (unidad, requisito) => {
-    if (!unidad.marca?.trim()) return false;
+    if (!unidadTieneDatos(unidad)) return false;
     if (requisito.soloExistencia) return unidad.soloExistencia || unidad.marca === "SÓLO EXISTENCIA";
     if (TIPOS_EQUIPOS_DATABASE.some((t) => normalizar(t.nombre) === normalizar(unidad.equipamiento))) return true;
-    return validarDatosUnidad(unidad).length === 0;
+    return validarDatosUnidad(unidad, camposRequeridos(requisito)).length === 0;
+  };
+
+  // Trazabilidad configurada por el agente para un equipo: la del requisito del origen; si es extra,
+  // la del listado de equipos; con OTRO no hay configuración y se piden marca, modelo y serie.
+  const configuracionDe = (origen, equipamiento, idRequisito) => {
+    if (!equipamiento || normalizar(equipamiento) === "OTRO") return null;
+    return requisitosDB.find((r) => r.id === idRequisito)
+      || requisitosDB.find((r) => r.origen === origen && normalizar(r.equipamiento) === normalizar(equipamiento))
+      || tipoDeEquipo(equipamiento)
+      || null;
   };
 
   // Lista de equipos para el modal (filtra los que ya son requeridos en el origen actual)
@@ -207,8 +222,19 @@ const EquipamientosLabV3 = ({
         a.completo === b.completo ? 0 : a.completo ? 1 : -1,
       );
     });
+    // También se revisan los equipos ya registrados (incluidos los extra): datos obligatorios,
+    // origen todavía declarado en Servicios y equipos con exactamente los mismos datos.
+    const erroresRegistrados = validarEquipamientosRegistrados(equiposCargados, {
+      origenes: serviceNames,
+      tiposConCamposPropios: TIPOS_EQUIPOS_DATABASE.map((t) => t.nombre),
+      configuracionDe: (u) => configuracionDe(u.origen, u.equipamiento, u.id),
+    });
+    for (const error of erroresRegistrados) {
+      const origen = serviceNames.find((s) => normalizar(s) === normalizar(error.origen)) || error.origen;
+      (agrupado[origen] ||= []).push({ nombre: `${error.equipo} — unidad ${error.indice + 1}`, actual: 0, total: 0, completo: false, error: error.error });
+    }
     return agrupado;
-  }, [requisitosDB, equiposCargados, serviceNames]);
+  }, [requisitosDB, equiposCargados, serviceNames, tiposDeEquipo]);
 
   useEffect(() => {
     const todosLosOrigenes = Object.values(datosRevisionPorOrigen).flat();
@@ -294,8 +320,8 @@ const EquipamientosLabV3 = ({
     const finalEquipamiento =
       form.equipamiento === "OTRO" ? form.otroEquipo : form.equipamiento;
 
-    if (!finalEquipamiento) {
-      alert("Debe indicar el nombre del equipo");
+    if (esDatoVacio(finalEquipamiento)) {
+      alert("Debe indicar el nombre del equipo. Un guion no se toma como dato.");
       return;
     }
 
@@ -370,23 +396,25 @@ const EquipamientosLabV3 = ({
         }
       }
     } else {
-      const erroresUnidad = form.soloExistencia ? [] : validarDatosUnidad(form);
+      const requeridos = camposRequeridos(configuracionDe(form.origen, form.equipamiento, form.id));
+      const erroresUnidad = form.soloExistencia ? [] : validarDatosUnidad(form, requeridos);
       if (erroresUnidad.length) {
         alert(erroresUnidad.join(" · "));
         return;
       }
     }
 
-    // El número de serie no se repite dentro del trámite (criterio 4.6 de la HU)
-    if (!form.soloExistencia && form.serie?.trim()) {
-      const repetida = equiposCargados.some(
+    // Un equipo es el mismo que otro solo si coincide en todos sus datos: no se permite cargarlo dos veces.
+    if (!form.soloExistencia) {
+      const repetido = equiposCargados.some(
         (c) =>
           !(c.id === form.id && c.subId === form.subId) &&
           c.marca !== "SÓLO EXISTENCIA" &&
-          normalizar(c.serie) === normalizar(form.serie),
+          c.origen === form.origen &&
+          mismosDatosDeUnidad(c, { ...form, equipamiento: finalEquipamiento }),
       );
-      if (repetida) {
-        alert("Ya existe un equipo con el mismo número de serie");
+      if (repetido) {
+        alert("Ya existe un equipo cargado con exactamente los mismos datos");
         return;
       }
     }
@@ -433,9 +461,7 @@ const EquipamientosLabV3 = ({
     );
     const extrasAgrupados = extrasCargados.reduce((acc, curr) => {
       if (!acc[curr.equipamiento]) {
-        const fullInfo = todosLosEquiposFullDB.find(
-          (eq) => eq.equipamiento === curr.equipamiento,
-        );
+        const fullInfo = tipoDeEquipo(curr.equipamiento);
         acc[curr.equipamiento] = {
           id: curr.id,
           equipamiento: curr.equipamiento,
@@ -449,7 +475,7 @@ const EquipamientosLabV3 = ({
     }, {});
     const combined = [...obligatorios, ...Object.values(extrasAgrupados)];
     return ordenarEquipamientos(combined);
-  }, [requisitosDB, serviceNames, activeIdx, equiposCargados]);
+  }, [requisitosDB, serviceNames, activeIdx, equiposCargados, tiposDeEquipo]);
 
   const contextoImportacion = useMemo(
     () =>
@@ -459,14 +485,25 @@ const EquipamientosLabV3 = ({
         infraSelection,
         origenesDetalle: origenesActivos,
         requisitos: requisitosDB,
-        catalogoDB: todosLosEquiposFullDB,
+        catalogoDB: tiposDeEquipo,
         numeroTramite,
         idTramite,
         permiteEditar: !readOnly,
-        reimportaciones: borradorImportacion?.reimportaciones || {},
       }),
-    [serviceNames, selectedServices, infraSelection, requisitosDB, todosLosEquiposFullDB, numeroTramite, idTramite, origenesActivos, readOnly, borradorImportacion?.reimportaciones],
+    [serviceNames, selectedServices, infraSelection, requisitosDB, tiposDeEquipo, numeroTramite, idTramite, origenesActivos, readOnly],
   );
+
+  // En la pestaña IMPORTAR ARCHIVO, cada origen muestra qué cambió con la última importación.
+  const resultadoImportacion = borradorImportacion?.resultado;
+  const resumenImportacion = (origen) => {
+    if (!resultadoImportacion) return null;
+    const c = resultadoImportacion.porOrigen?.[origen];
+    const partes = c ? [
+      [c.nuevos, "nuevo", "nuevos"], [c.actualizados, "actualizado", "actualizados"],
+      [c.errores, "con error", "con error"], [c.repetidos, "repetido", "repetidos"],
+    ].filter(([n]) => n > 0).map(([n, uno, varios]) => `${n} ${n === 1 ? uno : varios}`) : [];
+    return partes.length ? `Importación: ${partes.join(" · ")}` : "Importación: sin cambios";
+  };
 
   const pendientes = Object.entries(datosRevisionPorOrigen).flatMap(([origen, items]) => items.filter((i) => !i.completo).map((i) => ({ ...i, origen })));
 
@@ -481,7 +518,7 @@ const EquipamientosLabV3 = ({
 
       {!readOnly && pendientes.length > 0 && (
         <Alert severity="warning">
-          <Typography variant="body2" sx={{ fontWeight: 700 }}>No puede avanzar: hay {pendientes.length} requisitos obligatorios pendientes.</Typography>
+          <Typography variant="body2" sx={{ fontWeight: 700 }}>No puede avanzar: hay {pendientes.length} faltantes o datos de equipamientos por corregir.</Typography>
           <Box component="details" sx={{ mt: 0.5 }}>
             <Box component="summary" sx={{ cursor: "pointer" }}>Ver qué falta y en qué origen</Box>
             <Box component="ul" sx={{ pl: 2.5, mb: 0 }}>
@@ -514,34 +551,16 @@ const EquipamientosLabV3 = ({
         </Tabs>
       )}
 
-      {pestana === 1 && !readOnly && (
-        <ImportarEquipamientos
-          contexto={contextoImportacion}
-          equiposCargados={equiposCargados}
-          requisitosListos={requisitosListos}
-          hayCambiosSinGuardar={hayCambiosSinGuardar}
-          borrador={borradorImportacion}
-          onActualizarBorrador={onActualizarBorradorImportacion}
-          recuperandoBorrador={recuperandoBorrador}
-          errorBorrador={errorBorrador}
-          guardandoBorrador={guardandoBorrador}
-          onGuardarPendientes={() => setHayCambiosSinGuardar(false)}
-          onImportado={(nuevos, control) => {
-            setEquiposCargados(nuevos);
-            onActualizarBorradorImportacion?.({ reimportaciones: registrarReimportacion(borradorImportacion?.reimportaciones, control) });
-          }}
-          onIrACargaManual={() => setPestana(0)}
-        />
-      )}
-
-      {pestana === 0 && (
-      <Box sx={{ display: "flex", gap: 2 }}>
-        {/* PANEL LATERAL ORIGENES */}
+      <Box sx={{ display: "flex", gap: 2, alignItems: "flex-start", flexDirection: { xs: "column", md: "row" } }}>
+        {/* PANEL LATERAL ORIGENES: visible en las dos pestañas, así se ve el avance al importar */}
         <Paper
           variant="outlined"
           sx={{
-            width: 350,
-            height: "58vh",
+            width: { xs: "100%", md: 310 },
+            flexShrink: 0,
+            position: { xs: "static", md: "sticky" },
+            top: 100,
+            height: { xs: "30vh", md: "58vh" },
             overflow: "hidden",
             display: "flex",
             flexDirection: "column",
@@ -567,8 +586,11 @@ const EquipamientosLabV3 = ({
               return (
                 <ListItemButton
                   key={s}
+                  data-origen={s}
+                  data-estado={isCompleto ? "COMPLETO" : "INCOMPLETO"}
                   selected={activeIdx === i}
                   onClick={() => setActiveIdx(i)}
+                  title={items.filter((r) => !r.completo).map((r) => r.error || `${r.nombre}: ${r.actual} de ${r.total}`).join("\n") || "Equipamientos de este origen completos"}
                   sx={{
                     "&.Mui-selected": {
                       bgcolor: "#e3f2fd",
@@ -578,10 +600,11 @@ const EquipamientosLabV3 = ({
                 >
                   <ListItemText
                     primary={(() => { const o = origenesActivos.find((x) => x.clave === s); return o ? `${o.nombre}${o.cantidad > 1 ? ` (x${o.cantidad})` : ""}` : s; })()}
+                    secondary={pestana === 1 ? resumenImportacion(s) : null}
                     slotProps={{ primary: {
                       fontSize: "0.8rem",
                       fontWeight: 700,
-                    } }}
+                    }, secondary: { fontSize: "0.7rem", color: "#475569" } }}
                   />
                   <Chip
                     label={isCompleto ? "COMPLETO" : "INCOMPLETO"}
@@ -604,6 +627,27 @@ const EquipamientosLabV3 = ({
           </List>
         </Paper>
 
+        <Box sx={{ flex: 1, minWidth: 0, width: { xs: "100%", md: "auto" } }}>
+      {pestana === 1 && !readOnly && (
+        <ImportarEquipamientos
+          contexto={contextoImportacion}
+          equiposCargados={equiposCargados}
+          requisitosListos={requisitosListos}
+          hayCambiosSinGuardar={hayCambiosSinGuardar}
+          borrador={borradorImportacion}
+          onActualizarBorrador={onActualizarBorradorImportacion}
+          recuperandoBorrador={recuperandoBorrador}
+          errorBorrador={errorBorrador}
+          guardandoBorrador={guardandoBorrador}
+          onGuardarPendientes={() => setHayCambiosSinGuardar(false)}
+          onImportado={(nuevos) => setEquiposCargados(nuevos)}
+          onIrACargaManual={() => setPestana(0)}
+        />
+      )}
+
+
+        {(pestana === 0 || readOnly) && (
+        <>
         {/* TABLA CENTRAL */}
         <TableContainer
           component={Paper}
@@ -660,7 +704,7 @@ const EquipamientosLabV3 = ({
                 const cargadosEnEste = equiposCargados.filter(
                   (c) =>
                     normalizar(c.equipamiento) === normalizar(req.equipamiento) &&
-                    c.origen === serviceNames[activeIdx] && !!c.marca?.trim(),
+                    c.origen === serviceNames[activeIdx] && unidadTieneDatos(c),
                 );
                 const actualCount = cargadosEnEste.filter((c) => esUnidadValida(c, req)).length;
                 const isComplete =
@@ -1134,8 +1178,10 @@ const EquipamientosLabV3 = ({
             </Button>
           </Box>
         </TableContainer>
+        </>
+        )}
+        </Box>
       </Box>
-      )}
 
       {/* MODAL */}
       <Modal open={openModal} onClose={() => setOpenModal(false)}>
@@ -1173,11 +1219,11 @@ const EquipamientosLabV3 = ({
                   options={listaEquiposDisponiblesExtra}
                   value={form.equipamiento || null}
                   onChange={(e, v) => {
-                    const isSolo = todosLosEquiposFullDB.find(eq => eq.equipamiento === v)?.soloExistencia || false;
+                    const isSolo = tipoDeEquipo(v)?.soloExistencia || false;
                     setForm({ ...form, equipamiento: v, soloExistencia: isSolo });
                   }}
                   onInputChange={(e, v) => {
-                    const isSolo = todosLosEquiposFullDB.find(eq => eq.equipamiento === v)?.soloExistencia || false;
+                    const isSolo = tipoDeEquipo(v)?.soloExistencia || false;
                     setForm({ ...form, equipamiento: v, soloExistencia: isSolo });
                   }}
                   renderInput={(params) => (
@@ -1505,6 +1551,7 @@ const EquipamientosLabV3 = ({
 
                 const canEditFields = !!form.equipamiento && (form.equipamiento !== "OTRO" || !!form.otroEquipo);
                 const isSoloExistencia = form.soloExistencia;
+                const requeridos = camposRequeridos(configuracionDe(form.origen, form.equipamiento, form.id));
 
                 return (
                   <>
@@ -1528,7 +1575,7 @@ const EquipamientosLabV3 = ({
 
                     <TextField
                       label="Marca"
-                      required={!isSoloExistencia}
+                      required={!isSoloExistencia && requeridos.marca}
                       fullWidth
                       variant="standard"
                       disabled={!canEditFields || isSoloExistencia}
@@ -1539,7 +1586,7 @@ const EquipamientosLabV3 = ({
                     />
                     <TextField
                       label="Modelo"
-                      required={!isSoloExistencia}
+                      required={!isSoloExistencia && requeridos.modelo}
                       fullWidth
                       variant="standard"
                       disabled={!canEditFields || isSoloExistencia}
@@ -1550,7 +1597,7 @@ const EquipamientosLabV3 = ({
                     />
                     <TextField
                       label="Serie"
-                      required={!isSoloExistencia}
+                      required={!isSoloExistencia && requeridos.serie}
                       fullWidth
                       variant="standard"
                       disabled={!canEditFields || isSoloExistencia}

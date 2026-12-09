@@ -20,7 +20,8 @@ export const categoriaDeTipo = (tipo) => {
 
 export const claveTipologia = (tipo = "CSH") => {
   const n = normalizarOrigen(tipo);
-  if (n === "CSH" || /CLINIC|SANATOR|HOSPITAL PRIV/.test(n)) return "CSH";
+  // CLINIC anclado al comienzo: "LABORATORIO DE ANALISIS CLINICOS" no es CSH.
+  if (n === "CSH" || /^CLINIC|SANATOR|HOSPITAL PRIV/.test(n)) return "CSH";
   if (/DIALISIS/.test(n)) return "CDA";
   if (/GERIATR/.test(n)) return "GER";
   return n;
@@ -28,6 +29,29 @@ export const claveTipologia = (tipo = "CSH") => {
 
 export const catalogoDeTipologia = (catalogo, tipologia) => catalogo.filter((o) =>
   o.tipologias.some((t) => claveTipologia(t) === claveTipologia(tipologia)));
+
+// Listado oficial de equipos (matriz de referencia): los de la tipología, con la forma de carga del listado.
+// Si el listado no indica la trazabilidad, se toma como solo cantidad.
+export const catalogoDeEquipos = (listado, tipologia) => catalogoDeTipologia(listado?.equipos ?? [], tipologia)
+  .map((e) => {
+    const porUnidad = e.trazabilidad === "MARCA_MODELO_SERIE";
+    return { equipamiento: e.nombre, soloExistencia: !porUnidad, requiereMarca: porUnidad,
+      requiereModelo: porUnidad, requiereSerie: porUnidad, deListado: true };
+  });
+
+// Tipos de equipo que se pueden declarar (también como extra): el listado de la tipología y, además,
+// los equipos requeridos del trámite que no figuran en él, para que sus filas sigan siendo válidas.
+// Si un nombre está en los dos, vale la forma de carga del listado; la del requisito se sigue usando
+// cuando el equipo se declara en el origen que lo requiere.
+export const tiposDeEquipoDelTramite = (listado, tipologia, requisitos = []) => {
+  const vistos = new Set();
+  return [...catalogoDeEquipos(listado, tipologia), ...requisitos].filter((e) => {
+    const clave = normalizarOrigen(e.equipamiento);
+    if (!clave || vistos.has(clave)) return false;
+    vistos.add(clave);
+    return true;
+  });
+};
 
 const ALIAS = {
   "UCI (CUIDADOS INTERMEDIOS)": "UNIDAD DE CUIDADOS INTERMEDIOS",

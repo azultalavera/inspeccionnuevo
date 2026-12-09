@@ -1,0 +1,746 @@
+{
+  "fuente": "Listado de Equipos (matriz de referencia), recibido el 09/12/2026",
+  "nota": "trazabilidad: EXISTENCIA = solo cantidad; MARCA_MODELO_SERIE = una fila por unidad; vacío = el listado no lo indica (se toma como solo cantidad). tipologias: columnas 1 a 16 del listado (la 5 está vacía).",
+  "tipologias": [
+    "CENTRO DE DIÁLISIS",
+    "CENTRO DE ESTÉTICA CORPORAL",
+    "CENTRO DE SALUD AMBULATORIA",
+    "CENTRO CIRUGÍA AMBULATORIA",
+    "CSH",
+    "CONSULTORIO",
+    "ESTABLECIMIENTO / UNIDAD DE CUIDADOS PALIATIVOS CON INTERNACIÓN",
+    "SERVICIO DE ATENCIÓN EXTRAHOSPITALARIO MÓVIL",
+    "GERIÁTRICO",
+    "CENTRO DE ONCOLOGÍA",
+    "LABORATORIO DE ANÁLISIS CLÍNICOS",
+    "ÓPTICA Y CONTACTOLOGÍA",
+    "RADIOFÍSICA",
+    "SERVICIO DE INTERNACIÓN DOMICILIARIA",
+    "TATUADORES Y PERFORADORES"
+  ],
+  "equipos": [
+    {
+      "nombre": "CARRO DE PARO COMPLETO",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "EQUIPO PARA NEBULIZACIONES",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "OXÍMETRO DE PULSO/MONITOR MULTIPARAMÉTRICO",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "ARCO EN C O PARALELOGRAMO DEFORMABLE",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "CARDIODESFIBRILADOR",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "ELECTROCARDIÓGRAFO",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "GENERADORES PULSADOS POR TETRODOS Y/O MICROPROCESADORES",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": []
+    },
+    {
+      "nombre": "INTENSIFICADOR DE IMÁGENES O DETECTOR PLANO",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": []
+    },
+    {
+      "nombre": "INYECTORA DE CONTRASTE",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "MESA DE CATETERISMO CON PLANO DESLIZANTE",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "MONITOR DIGITAL",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "TUBO DE RAYOS X",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": []
+    },
+    {
+      "nombre": "BALANZA DE USO CLÍNICO",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH",
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    },
+    {
+      "nombre": "CAMPANA DE FLUJO LAMINAR",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH",
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    },
+    {
+      "nombre": "COLCHÓN ANTIESCARAS DE CORRESPONDER",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": []
+    },
+    {
+      "nombre": "EQUIPO DE MONITOREO PRESIÓN ARTERIAL NO INVASIVO",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH",
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    },
+    {
+      "nombre": "ESTETOSCOPIO",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH",
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    },
+    {
+      "nombre": "OXÍMETRO DE PULSO",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "SILLÓN DE ONCOLOGÍA",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH",
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    },
+    {
+      "nombre": "CAJA DE TRAQUEOTOMÍA",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "CAMA O CAMILLA QUIRÚRGICA REGULABLE",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "LÁMPARA CIÁLITICA",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "LARINGOSCOPIO Y TUBOS ENDOTRAQUEALES",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "MÁQUINA DE ANESTESIA",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "MESA DE CIRUGÍA TIPO \"MAYO\" O SIMILAR",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "MONITOR MULTIPARAMÉTRICO",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "SISTEMA DE ASPIRACIÓN AUTOMÁTICA",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": []
+    },
+    {
+      "nombre": "BALANZA PARA RECIÉN NACIDO",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "CAMA DE PARTOS CON RUEDAS (GINECOLÓGICA/OBSTÉTRICA)",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "LÁMPARA PORTÁTIL DE ALTURA REGULABLE",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "MESA AUXILIAR",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": []
+    },
+    {
+      "nombre": "MESA DE INSTRUMENTAL OBSTÉTRICO",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": []
+    },
+    {
+      "nombre": "MESA PARA ANESTESISTA",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "MONITOR FETAL PORTÁTIL",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "CARRO DE URGENCIA CON EQUIPOS DE INTUBACIÓN COMPLETO",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "EQUIPO COMPLETO PARA INTUBACIÓN/SONDAJE/CANALIZACIÓN",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "ECOCARDIÓGRAFO",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "MARCAPASO TRANSITORIO CON 2 CATÉTERES",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "RESPIRADOR MECÁNICO DE RESGUARDO",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "SISTEMA PORTÁTIL DE ASPIRACIÓN PARA DRENAJE",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": []
+    },
+    {
+      "nombre": "BOMBA DE INFUSIÓN CONTINUA (DROGAS IV)",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "ASPIRACIÓN AUTOMÁTICA",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": []
+    },
+    {
+      "nombre": "ASPIRADOR REGULABLE CON MANÓMETRO",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": []
+    },
+    {
+      "nombre": "BALANZA ELECTRÓNICA",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "BALANZA PARA PAÑALES",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "BOMBA DE PERFUSIÓN CONTINUA",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "BOMBA DE PERFUSIÓN DE JERINGA",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "COLCHÓN TÉRMICO NEONATAL",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "CUNA",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "ECÓGRAFO PORTÁTIL PARA ECOGRAFÍAS ECO DOPPLER COLOR",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "ELECTROBISTURÍ",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "ELECTROENCEFALÓGRAFO PORTÁTIL",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "EQUIPO DE REANIMACIÓN",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CENTRO DE DIÁLISIS",
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "INCUBADORA A SERVOCONTROL DE CIRCUITO CERRADO",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "INCUBADORA A SERVOCONTROL DE RESERVA",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "INCUBADORA DE TRANSPORTE",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "INCUBADORA SERVOCUNA",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "LÁMPARA PORTÁTIL",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "MESA CENTRAL",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": []
+    },
+    {
+      "nombre": "MEZCLADOR DE OXÍGENO - AIRE COMPRIMIDO (BLENDER)",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "MONITOR CARDIORRESPIRATORIO CON ALARMA DE APNEA",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "MONITOR TRANSCUTÁNEO DE OXÍGENO",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "PEDIÓMETRO",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "RESPIRADOR AUTOMÁTICO NEONATAL",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "RESPIRADOR NEONATAL SINCRONIZADO (SIMV/INV)",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "SINCRONIZADOR DESFIBRILADOR NEONATAL",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "SPOT DE LUMINOTERAPIA",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "TENSIÓMETRO NEONATAL (EFECTO DOPPLER)",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "CÁMARA CEFÁLICA DE GREGORY",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": []
+    },
+    {
+      "nombre": "CARRO DE URGENCIA",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "EQUIPO DE ASPIRACIÓN",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": []
+    },
+    {
+      "nombre": "EQUIPO DE DESFIBRILACIÓN Y SINCRONIZADOR",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "EQUIPO DE INTUBACIÓN TRAQUEAL",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "EQUIPO DE LUMINOTERAPIA",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "INCUBADORA PORTATIL",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "MARCAPASO TRANSITORIO",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "NEBULIZADOR",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "OXÍMETRO DE PULSO PORTÁTIL",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "RESPIRADOR MECÁNICO VOLUMÉTRICO CON PRESIÓN POSITIVA",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "TENSIÓMETRO",
+      "trazabilidad": "EXISTENCIA",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "BOMBA DE INFUSIÓN",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "MÁQUINA Y/O APARATO DE DIÁLISIS",
+      "trazabilidad": "MARCA_MODELO_SERIE",
+      "tipologias": [
+        "CENTRO DE DIÁLISIS",
+        "CSH"
+      ]
+    },
+    {
+      "nombre": "OXÍGENO CENTRAL",
+      "trazabilidad": "",
+      "tipologias": [
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    },
+    {
+      "nombre": "BOMBAS DE INFUSIÓN",
+      "trazabilidad": "",
+      "tipologias": [
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    },
+    {
+      "nombre": "COLCHÓN ANTIESCARAS",
+      "trazabilidad": "",
+      "tipologias": [
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    },
+    {
+      "nombre": "TUBOS DE OXIGENO",
+      "trazabilidad": "",
+      "tipologias": [
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    },
+    {
+      "nombre": "SILLA DE RUEDA",
+      "trazabilidad": "",
+      "tipologias": [
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    },
+    {
+      "nombre": "MONITOR CARDÍACO CON DESFIBRILADOR PORTÁTIL, CON PALAS PARA ADULTO Y PEDIÁTRICO",
+      "trazabilidad": "",
+      "tipologias": [
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    },
+    {
+      "nombre": "TABLA PARA MASAJE CARDÍACO",
+      "trazabilidad": "",
+      "tipologias": [
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    },
+    {
+      "nombre": "CARRO DE RESUCITACIÓN CARDIOPULMONAR",
+      "trazabilidad": "",
+      "tipologias": [
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    },
+    {
+      "nombre": "BOLSA DE INSUFLACIÓN MANUAL CON MASCARILLA ADULTO E INFANTIL",
+      "trazabilidad": "",
+      "tipologias": [
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    },
+    {
+      "nombre": "OXÍGENO CON MANÓMETRO Y FLUJÓMETRO",
+      "trazabilidad": "",
+      "tipologias": [
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    },
+    {
+      "nombre": "HUMIDIFICADOR SISTEMA DE ASPIRACIÓN",
+      "trazabilidad": "",
+      "tipologias": [
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    },
+    {
+      "nombre": "LARINGOSCOPIO CON BATERÍA CON HOJAS RECTAS",
+      "trazabilidad": "",
+      "tipologias": [
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    },
+    {
+      "nombre": "LARINGOSCOPIO CON BATERÍA CON HOJAS CURVAS",
+      "trazabilidad": "",
+      "tipologias": [
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    },
+    {
+      "nombre": "SET CÁNULAS DE INTUBACIÓN ENDOTRAQUEAL USO ADULTO Y PEDIÁTRICO",
+      "trazabilidad": "",
+      "tipologias": [
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    },
+    {
+      "nombre": "BIGOTERAS Y MASCARILLAS PARA OXÍGENO USO ADULTO Y PEDIÁTRICO",
+      "trazabilidad": "",
+      "tipologias": [
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    },
+    {
+      "nombre": "SONDAS DE ASPIRACIÓN USO ADULTO Y PEDIÁTRICO",
+      "trazabilidad": "",
+      "tipologias": [
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    },
+    {
+      "nombre": "VÍAS VENOSAS",
+      "trazabilidad": "",
+      "tipologias": [
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    },
+    {
+      "nombre": "LIGADURA",
+      "trazabilidad": "",
+      "tipologias": [
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    },
+    {
+      "nombre": "JERIGAS",
+      "trazabilidad": "",
+      "tipologias": [
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    },
+    {
+      "nombre": "EQUIPO FLEBOCLISIS",
+      "trazabilidad": "",
+      "tipologias": [
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    },
+    {
+      "nombre": "GEL CONDUCTOR",
+      "trazabilidad": "",
+      "tipologias": [
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    },
+    {
+      "nombre": "ELECTRODOS",
+      "trazabilidad": "",
+      "tipologias": [
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    },
+    {
+      "nombre": "MANGUERAS",
+      "trazabilidad": "",
+      "tipologias": [
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    },
+    {
+      "nombre": "CONEXIÓN A OXÍGENO Y ASPIRACIÓN",
+      "trazabilidad": "",
+      "tipologias": [
+        "CENTRO DE ONCOLOGÍA"
+      ]
+    }
+  ]
+}
