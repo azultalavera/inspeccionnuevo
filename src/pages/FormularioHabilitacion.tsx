@@ -265,7 +265,7 @@ export default function FormularioHabilitacion() {
     }
     if (index > 6 && !equiposValidos) {
       setActiveStep(6);
-      alert("No puede avanzar: hay equipos obligatorios incompletos. Abra 'Ver qué falta y en qué origen'.");
+      alert("No puede avanzar: hay equipos obligatorios incompletos. Revise los orígenes marcados como INCOMPLETO.");
       return;
     }
     setActiveStep(index);
@@ -277,11 +277,9 @@ export default function FormularioHabilitacion() {
     try {
       await borradorArchivo.guardar();
       setUltimoGuardado(Date.now());
-      alert(borradorArchivo.estado.archivo
-        ? "✓ Borrador guardado. El archivo seleccionado y el trabajo de importación quedaron conservados."
-        : "✓ Borrador de trámite guardado exitosamente.");
+      alert("✓ Borrador de trámite guardado exitosamente.");
     } catch (error) {
-      alert("No se pudo guardar el archivo del borrador. El archivo guardado anteriormente se conserva. Vuelva a intentarlo antes de salir.");
+      alert("No se pudo guardar el borrador. Vuelva a intentarlo antes de salir.");
     }
   };
 

@@ -145,7 +145,8 @@ const EquipamientosLabV3 = ({
   };
 
   // Trazabilidad configurada por el agente para un equipo: la del requisito del origen; si es extra,
-  // la del listado de equipos; con OTRO no hay configuración y se piden marca, modelo y serie.
+  // la del listado de equipos (si el listado lo da por existencia y se carga por unidad, se piden los tres);
+  // con OTRO no hay configuración y se piden marca, modelo y serie.
   const configuracionDe = (origen, equipamiento, idRequisito) => {
     if (!equipamiento || normalizar(equipamiento) === "OTRO") return null;
     return requisitosDB.find((r) => r.id === idRequisito)
@@ -153,6 +154,21 @@ const EquipamientosLabV3 = ({
       || tipoDeEquipo(equipamiento)
       || null;
   };
+
+  // Equipo extra (el origen no lo exige): si ya tiene unidades cargadas en el origen, todas van de la misma forma
+  // (true = solo existencia); si no, null y el Efector elige.
+  const formaDeExtraCargado = (origen, equipamiento, unidadActual) => {
+    if (!equipamiento || normalizar(equipamiento) === "OTRO") return null;
+    const previas = equiposCargados.filter((c) => c.origen === origen
+      && normalizar(c.equipamiento) === normalizar(equipamiento)
+      && !(unidadActual && c.id === unidadActual.id && c.subId === unidadActual.subId)
+      && unidadTieneDatos(c));
+    if (!previas.length) return null;
+    return previas.some((c) => c.soloExistencia || c.marca === "SÓLO EXISTENCIA");
+  };
+  // Forma con la que se abre un extra: la de lo ya cargado; si no hay, la que sugiere el listado.
+  const formaInicialExtra = (origen, equipamiento) =>
+    formaDeExtraCargado(origen, equipamiento) ?? (tipoDeEquipo(equipamiento)?.soloExistencia || false);
 
   // Lista de equipos para el modal (filtra los que ya son requeridos en el origen actual)
   const listaEquiposDisponiblesExtra = useMemo(() => {
@@ -423,12 +439,13 @@ const EquipamientosLabV3 = ({
       const sinEste = prev.filter(
         (c) => !(c.id === form.id && c.subId === form.subId),
       );
-      // Se conserva la clave de la fila del Excel con la que se importó el equipo (si la tiene).
+      // Se conserva de qué archivo se importó el equipo y la clave de su fila (si los tiene).
       const anterior = prev.find((c) => c.id === form.id && c.subId === form.subId);
       return [
         ...sinEste,
         {
           ...(anterior?.claveFila ? { claveFila: anterior.claveFila } : {}),
+          ...(anterior?.importacion ? { importacion: anterior.importacion } : {}),
           ...form,
           equipamiento: finalEquipamiento,
           marca: form.soloExistencia ? "SÓLO EXISTENCIA" : form.marca,
@@ -464,14 +481,14 @@ const EquipamientosLabV3 = ({
     );
     const extrasAgrupados = extrasCargados.reduce((acc, curr) => {
       if (!acc[curr.equipamiento]) {
-        const fullInfo = tipoDeEquipo(curr.equipamiento);
         acc[curr.equipamiento] = {
           id: curr.id,
           equipamiento: curr.equipamiento,
           cantidadFinalCalculada: 0,
           isExtra: true,
           origen: origenSel,
-          soloExistencia: curr.soloExistencia || fullInfo?.soloExistencia || false,
+          // La forma la eligió el Efector al cargarlo (el listado solo la sugiere).
+          soloExistencia: !!curr.soloExistencia || curr.marca === "SÓLO EXISTENCIA",
         };
       }
       return acc;
@@ -508,7 +525,6 @@ const EquipamientosLabV3 = ({
     return partes.length ? `Importación: ${partes.join(" · ")}` : "Importación: sin cambios";
   };
 
-  const pendientes = Object.entries(datosRevisionPorOrigen).flatMap(([origen, items]) => items.filter((i) => !i.completo).map((i) => ({ ...i, origen })));
 
   return (
     <Box sx={{ p: 1.5, display: "flex", flexDirection: "column", gap: 1 }}>
@@ -519,20 +535,6 @@ const EquipamientosLabV3 = ({
         EQUIPAMIENTOS
       </Typography>
 
-      {!readOnly && pendientes.length > 0 && (
-        <Alert severity="warning">
-          <Typography variant="body2" sx={{ fontWeight: 700 }}>No puede avanzar: hay {pendientes.length} faltantes o datos de equipamientos por corregir.</Typography>
-          <Box component="details" sx={{ mt: 0.5 }}>
-            <Box component="summary" sx={{ cursor: "pointer" }}>Ver qué falta y en qué origen</Box>
-            <Box component="ul" sx={{ pl: 2.5, mb: 0 }}>
-              {pendientes.map((p) => <li key={`${p.origen}|${p.nombre}`}>
-                {origenesActivos.find((o) => o.clave === p.origen)?.nombre || p.origen} — {p.nombre}: {p.error || `${p.actual} de ${p.total} unidades completas; faltan ${Math.max(0, p.total - p.actual)}.`}
-              </li>)}
-            </Box>
-          </Box>
-          <Typography variant="caption">Los campos opcionales vacíos no bloquean el avance.</Typography>
-        </Alert>
-      )}
 
       {[...new Set(requisitosDB.filter((r) => r.origen === serviceNames[activeIdx] && r.errorCalculo).map((r) => r.errorCalculo))].map((error) => (
         <Alert severity="warning" key={error}>{error} Revise el paso Servicios.</Alert>
@@ -1222,12 +1224,10 @@ const EquipamientosLabV3 = ({
                   options={listaEquiposDisponiblesExtra}
                   value={form.equipamiento || null}
                   onChange={(e, v) => {
-                    const isSolo = tipoDeEquipo(v)?.soloExistencia || false;
-                    setForm({ ...form, equipamiento: v, soloExistencia: isSolo });
+                    setForm({ ...form, equipamiento: v, soloExistencia: formaInicialExtra(form.origen, v) });
                   }}
                   onInputChange={(e, v) => {
-                    const isSolo = tipoDeEquipo(v)?.soloExistencia || false;
-                    setForm({ ...form, equipamiento: v, soloExistencia: isSolo });
+                    setForm({ ...form, equipamiento: v, soloExistencia: formaInicialExtra(form.origen, v) });
                   }}
                   renderInput={(params) => (
                     <TextField
@@ -1554,6 +1554,10 @@ const EquipamientosLabV3 = ({
 
                 const canEditFields = !!form.equipamiento && (form.equipamiento !== "OTRO" || !!form.otroEquipo);
                 const isSoloExistencia = form.soloExistencia;
+                // Equipo que el origen no exige (extra u OTRO): el Efector elige si va solo por existencia,
+                // salvo que ese equipo ya tenga unidades cargadas en el origen (todas van de la misma forma).
+                const esExtraNuevo = isExtraMode && !requisitosDB.find((r) => r.id === form.id);
+                const formaFijada = formaDeExtraCargado(form.origen, form.equipamiento === "OTRO" ? form.otroEquipo : form.equipamiento, form);
                 const requeridos = camposRequeridos(configuracionDe(form.origen, form.equipamiento, form.id));
 
                 return (
@@ -1563,7 +1567,7 @@ const EquipamientosLabV3 = ({
                         checked={form.soloExistencia}
                         onChange={(e) => setForm({ ...form, soloExistencia: e.target.checked })}
                         size="small"
-                        disabled={form.equipamiento !== "OTRO" || !canEditFields}
+                        disabled={!esExtraNuevo || formaFijada !== null || !canEditFields}
                       />
                       <Typography
                         variant="body2"
