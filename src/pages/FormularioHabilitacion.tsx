@@ -219,10 +219,8 @@ export default function FormularioHabilitacion() {
   });
 
   // Paso 6: Equipamientos
-  const [equiposCargados, setEquiposCargados] = useState<any[]>(() => {
-    const saved = guardado("equipos");
-    return saved ? JSON.parse(saved) : [];
-  });
+  // Prototipo: el equipamiento arranca vacío en cada carga de la página (F5), para poder repetir las pruebas de importación.
+  const [equiposCargados, setEquiposCargados] = useState<any[]>([]);
 
   // Paso 7: Documentación
   const [documentos] = useState([
@@ -273,13 +271,16 @@ export default function FormularioHabilitacion() {
 
   const [ultimoGuardado, setUltimoGuardado] = useState(0);
 
-  const handleGuardarBorrador = async () => {
+  // GUARDAR solo en Equipamientos › CARGA MANUAL: en IMPORTAR ARCHIVO los equipos se guardan al importar (HU 7.6, criterio 14).
+  const mostrarGuardar = activeStep === 6 && (borradorArchivo.estado?.pestana ?? 0) === 0;
+
+  const handleGuardar = async () => {
     try {
       await borradorArchivo.guardar();
       setUltimoGuardado(Date.now());
-      alert("✓ Borrador de trámite guardado exitosamente.");
+      alert("✓ Equipamiento guardado exitosamente.");
     } catch (error) {
-      alert("No se pudo guardar el borrador. Vuelva a intentarlo antes de salir.");
+      alert("No se pudo guardar. Vuelva a intentarlo antes de salir.");
     }
   };
 
@@ -731,7 +732,7 @@ export default function FormularioHabilitacion() {
               onClick={() => navigate("/efector/bandeja")}
               sx={{ fontWeight: "bold", textTransform: "none" }}
             >
-              VOLVER A BANDEJA
+              CANCELAR
             </Button>
 
             <Stack direction="row" spacing={1.5}>
@@ -744,15 +745,17 @@ export default function FormularioHabilitacion() {
               >
                 ANTERIOR
               </Button>
-              <Button
-                variant="outlined"
-                startIcon={<SaveIcon />}
-                onClick={handleGuardarBorrador}
-                disabled={borradorArchivo.cargando || borradorArchivo.guardando || borradorArchivo.estado.procesandoImportacion}
-                sx={{ fontWeight: "bold", textTransform: "none" }}
-              >
-                {borradorArchivo.guardando ? "GUARDANDO…" : "GUARDAR BORRADOR"}
-              </Button>
+              {mostrarGuardar && (
+                <Button
+                  variant="outlined"
+                  startIcon={<SaveIcon />}
+                  onClick={handleGuardar}
+                  disabled={borradorArchivo.cargando || borradorArchivo.guardando}
+                  sx={{ fontWeight: "bold", textTransform: "none" }}
+                >
+                  {borradorArchivo.guardando ? "GUARDANDO…" : "GUARDAR"}
+                </Button>
+              )}
 
               {activeStep < STEPS.length - 1 ? (
                 <Tooltip title={activeStep === 3 && !serviciosValidos ? "Debe realizar la revisión exitosa para continuar" : activeStep === 6 && !equiposValidos ? "Debe completar la carga de todos los equipos requeridos" : ""}>

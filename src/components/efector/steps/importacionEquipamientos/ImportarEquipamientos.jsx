@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Alert,
   Box,
@@ -8,7 +8,6 @@ import {
   DialogContent,
   DialogTitle,
   LinearProgress,
-  Link,
   Paper,
   Stack,
   Tab,
@@ -23,23 +22,19 @@ import {
   Typography,
 } from "@mui/material";
 import {
-  CheckCircleOutlineOutlined as CheckCircleOutlineIcon,
-  DeleteOutlineOutlined as DeleteOutlineIcon,
   Download as DownloadIcon,
-  ErrorOutlineOutlined as ErrorOutlineIcon,
   HelpOutlineOutlined as HelpOutlineIcon,
   InfoOutlined as InfoOutlinedIcon,
   UploadFile as UploadFileIcon,
   FileUpload as FileUploadIcon,
 } from "@mui/icons-material";
 import {
-  archivosImportados,
-  quitarImportacion,
   descargarLibro,
-  generarArchivoNoProcesados,
+  generarArchivoNoProcesadas,
   generarInformativo,
   generarPlantilla,
   LIMITES,
+  MENSAJES_ARCHIVO,
   nombresDeArchivo,
   procesarArchivo,
   revisionInventario,
@@ -120,25 +115,103 @@ const SelectorArchivo = ({ inputRef, archivo, onSeleccionar, onImportar, procesa
   </Stack>
 );
 
-export const ResultadoImportacion = ({ resultado, onIrACargaManual, onDescargarNoProcesados, descargando }) => {
-  const { nuevos, actualizados, sinCambios, errores, repetidos = [], cambiosServicios } = resultado;
-  // Cada recuadro dice qué cuenta: así se entiende cuándo una fila es un equipo nuevo y cuándo actualiza uno cargado.
-  const contadores = [
-    ["Nuevos", nuevos, "#2e7d32", "Filas que se cargaron como equipos nuevos"],
-    ["Actualizados", actualizados, AZUL, "Filas de equipos ya cargados que usted modificó"],
-    ["Sin cambios", sinCambios, "#475569", "Filas de equipos ya cargados que no cambiaron"],
-    ["Con errores", errores.length, "#c62828", "Filas que no se cargaron por un error"],
-    ["Repetidos", repetidos.length, "#6a1b9a", "Filas iguales a otro equipo: no se cargaron"],
+const encabezadoTabla = { "& th": { color: AZUL, fontWeight: "bold", fontSize: "0.75rem", bgcolor: "#f8fafc" } };
+
+/** Tabla paginada de filas del resultado. columnas: [encabezado, campo, { centrado, destacado }]. */
+const TablaDeFilas = ({ filas, columnas, color }) => {
+  const [pagina, setPagina] = useState(0);
+  const visibles = filas.slice(pagina * FILAS_POR_PAGINA, (pagina + 1) * FILAS_POR_PAGINA);
+  const celda = { color, fontSize: "0.78rem" };
+  return (
+    <Box>
+      <TableContainer component={Paper} variant="outlined">
+        <Table size="small">
+          <TableHead>
+            <TableRow sx={encabezadoTabla}>
+              {columnas.map(([titulo, , op = {}]) => (
+                <TableCell key={titulo} align={op.centrado ? "center" : "left"}>{titulo}</TableCell>
+              ))}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {visibles.map((f) => (
+              <TableRow key={`${f.hoja}-${f.fila}`}>
+                {columnas.map(([titulo, campo, op = {}]) => (
+                  <TableCell key={titulo} align={op.centrado ? "center" : "left"} sx={op.destacado ? { ...celda, fontWeight: 600 } : celda}>
+                    {f[campo]}
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+      {filas.length > FILAS_POR_PAGINA && (
+        <TablePagination
+          component="div"
+          count={filas.length}
+          page={pagina}
+          onPageChange={(_, p) => setPagina(p)}
+          rowsPerPage={FILAS_POR_PAGINA}
+          rowsPerPageOptions={[FILAS_POR_PAGINA]}
+          labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count}`}
+        />
+      )}
+    </Box>
+  );
+};
+
+const COLUMNAS_FILA = [["HOJA", "hoja"], ["FILA", "fila", { centrado: true }], ["TIPO DE ORIGEN", "tipoOrigen"], ["ORIGEN", "origen"], ["TIPO DE EQUIPO", "tipo"]];
+const COLUMNAS_NUEVOS = [...COLUMNAS_FILA, ["MARCA", "marca"], ["MODELO", "modelo"], ["SERIE", "serie"], ["CONDICIÓN", "condicion"],
+  ["NÚMERO DE PM", "pm"], ["CANTIDAD", "cantidad", { centrado: true }]];
+const COLUMNAS_ERRORES = [...COLUMNAS_FILA, ["SERIE", "serie"], ["CAMPO", "campo"], ["ERROR", "error", { destacado: true }]];
+const COLUMNAS_REPETIDOS = [...COLUMNAS_FILA, ["MARCA", "marca"], ["MODELO", "modelo"], ["SERIE", "serie"], ["IGUAL A", "igualA", { destacado: true }]];
+
+export const TablaNuevos = ({ nuevos }) => <TablaDeFilas filas={nuevos} columnas={COLUMNAS_NUEVOS} color="#1b5e20" />;
+export const TablaFilasErroneas = ({ errores }) => <TablaDeFilas filas={errores} columnas={COLUMNAS_ERRORES} color="#d32f2f" />;
+export const TablaRepetidos = ({ repetidos }) => <TablaDeFilas filas={repetidos} columnas={COLUMNAS_REPETIDOS} color="#6a1b9a" />;
+
+/**
+ * Resultado de la importación: cada fila con datos se cargó (nueva), tiene un error o está repetida.
+ * Cada recuadro lleva a la solapa con el detalle de esas filas.
+ */
+export const ResultadoImportacion = ({ resultado, onDescargarNoProcesadas, descargando }) => {
+  const { nuevos = [], errores = [], repetidos = [], cambiosServicios } = resultado;
+  const solapas = [
+    { titulo: "Nuevos", solapa: "NUEVOS", filas: nuevos, color: "#2e7d32", detalle: "Filas que se cargaron como equipos nuevos",
+      vacio: "No se cargó ningún equipo nuevo.", tabla: <TablaNuevos nuevos={nuevos} /> },
+    { titulo: "Con errores", solapa: "CON ERRORES", filas: errores, color: "#c62828", detalle: "Filas que no se cargaron por un error",
+      vacio: "No hay filas con errores.", tabla: <TablaFilasErroneas errores={errores} /> },
+    { titulo: "Repetidos", solapa: "REPETIDOS", filas: repetidos, color: "#6a1b9a", detalle: "Filas iguales a un equipo ya cargado o a otra fila del archivo",
+      vacio: "No hay filas repetidas.", tabla: <TablaRepetidos repetidos={repetidos} /> },
   ];
-  const hayNoProcesados = errores.length + repetidos.length > 0;
+  const [solapa, setSolapa] = useState(errores.length ? 1 : repetidos.length ? 2 : 0);
+  const botonNoProcesadas = (
+    <Button color="inherit" size="small" startIcon={<DownloadIcon />} onClick={onDescargarNoProcesadas} disabled={!!descargando}
+      sx={{ fontWeight: "bold", whiteSpace: "nowrap" }}>
+      {descargando === "noProcesadas" ? "Generando…" : "DESCARGAR FILAS NO PROCESADAS"}
+    </Button>
+  );
   return (
     <Stack spacing={1.5}>
       <Typography sx={{ color: AZUL, fontWeight: 700 }}>Resultado de la última importación</Typography>
-      {resultado.importadoEn && <Typography variant="caption">{new Date(resultado.importadoEn).toLocaleString("es-AR")}</Typography>}
       <Stack direction="row" sx={{ flexWrap: "wrap" }} useFlexGap spacing={1}>
-        {contadores.map(([titulo, cantidad, color, detalle]) => (
-          <Paper key={titulo} variant="outlined" sx={{ p: 1.5, minWidth: 130, flex: "1 1 130px", borderColor: color }}>
-            <Typography sx={{ color, fontSize: "1.4rem", fontWeight: 700 }}>{cantidad}</Typography>
+        {solapas.map(({ titulo, filas, color, detalle }, i) => (
+          <Paper
+            key={titulo}
+            variant="outlined"
+            role="button"
+            tabIndex={0}
+            aria-pressed={solapa === i}
+            onClick={() => setSolapa(i)}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSolapa(i); } }}
+            sx={{
+              p: 1.5, minWidth: 130, flex: "1 1 130px", borderColor: color, cursor: "pointer",
+              borderWidth: solapa === i ? 2 : 1, bgcolor: solapa === i ? `${color}0d` : "white",
+              "&:hover": { bgcolor: `${color}14` },
+            }}
+          >
+            <Typography sx={{ color, fontSize: "1.4rem", fontWeight: 700 }}>{filas.length}</Typography>
             <Typography variant="body2" sx={{ fontWeight: 600 }}>{titulo}</Typography>
             <Typography variant="caption" sx={{ color: "text.secondary", display: "block", lineHeight: 1.3 }}>{detalle}</Typography>
           </Paper>
@@ -147,155 +220,31 @@ export const ResultadoImportacion = ({ resultado, onIrACargaManual, onDescargarN
       {cambiosServicios && (
         <Alert severity="info">
           Los servicios cambiaron desde que descargó la plantilla: {textoCambiosServicios(cambiosServicios)}.
-          Las filas de orígenes que ya no están declarados no se cargaron. Para tener las filas precargadas al día, descargue una plantilla nueva.
+          Las filas de orígenes que ya no están declarados no se cargaron. Para tener las listas al día, descargue una plantilla nueva.
         </Alert>
       )}
-      {/* Un solo mensaje con qué hacer; los números están en los recuadros. */}
-      {hayNoProcesados ? (
-        <Alert
-          severity="warning"
-          action={(
-            <Button color="inherit" size="small" startIcon={<DownloadIcon />} onClick={onDescargarNoProcesados} disabled={!!descargando} sx={{ fontWeight: "bold", whiteSpace: "nowrap" }}>
-              {descargando === "noProcesados" ? "Generando…" : "DESCARGAR FILAS NO PROCESADAS"}
-            </Button>
-          )}
-        >
-          Hay filas que no se cargaron. Descárguelas, corríjalas según la columna MOTIVO y vuelva a importar ese archivo.
-          Lo que ya se cargó se conserva.
+      {/* Un solo aviso con qué hacer (HU 7.6, criterio 13); los números están en los recuadros. */}
+      {errores.length || repetidos.length ? (
+        <Alert severity="warning" action={botonNoProcesadas}>
+          Hay filas con errores o repetidas que no se cargaron. Descargue las filas no procesadas: trae solo esas filas, con el
+          motivo de cada una en la columna MOTIVO. Corríjalas e importe ese archivo.
         </Alert>
       ) : (
         <Alert severity="success">Se cargaron todas las filas con datos. En el panel ORÍGENES puede ver qué falta completar.</Alert>
       )}
-      <Link component="button" variant="body2" onClick={onIrACargaManual} sx={{ fontWeight: 600, alignSelf: "flex-start" }}>Ver el equipamiento y los faltantes en CARGA MANUAL</Link>
+
+      <Box sx={{ mt: 1 }}>
+        <Typography align="center" sx={{ fontWeight: "bold", fontSize: "1.05rem", my: 1, color: "#1e293b" }}>
+          Resumen de equipos
+        </Typography>
+        <Tabs value={solapa} onChange={(_, v) => setSolapa(v)} sx={{ mb: 1.5, borderBottom: 1, borderColor: "divider" }}>
+          {solapas.map((s) => <Tab key={s.solapa} label={`${s.solapa} (${s.filas.length})`} sx={{ fontWeight: "bold" }} />)}
+        </Tabs>
+        {solapas[solapa].filas.length
+          ? solapas[solapa].tabla
+          : <Typography variant="body2" sx={{ color: "#475569" }}>{solapas[solapa].vacio}</Typography>}
+      </Box>
     </Stack>
-  );
-};
-
-const encabezadoTabla = { "& th": { color: AZUL, fontWeight: "bold", fontSize: "0.75rem", bgcolor: "#f8fafc" } };
-
-export const TablaRepetidos = ({ repetidos }) => {
-  const [pagina, setPagina] = useState(0);
-  const visibles = repetidos.slice(pagina * FILAS_POR_PAGINA, (pagina + 1) * FILAS_POR_PAGINA);
-  const celda = { color: "#6a1b9a", fontSize: "0.78rem" };
-  return (
-    <Box>
-      <TableContainer component={Paper} variant="outlined">
-        <Table size="small">
-          <TableHead>
-            <TableRow sx={encabezadoTabla}>
-              <TableCell>HOJA</TableCell>
-              <TableCell align="center">FILA</TableCell>
-              <TableCell>ORIGEN</TableCell>
-              <TableCell>TIPO DE EQUIPO</TableCell>
-              <TableCell>MARCA</TableCell>
-              <TableCell>MODELO</TableCell>
-              <TableCell>SERIE</TableCell>
-              <TableCell>IGUAL A</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {visibles.map((r) => (
-              <TableRow key={`${r.hoja}-${r.fila}`}>
-                <TableCell sx={celda}>{r.hoja}</TableCell>
-                <TableCell align="center" sx={celda}>{r.fila}</TableCell>
-                <TableCell sx={celda}>{r.origen}</TableCell>
-                <TableCell sx={celda}>{r.tipo}</TableCell>
-                <TableCell sx={celda}>{r.marca}</TableCell>
-                <TableCell sx={celda}>{r.modelo}</TableCell>
-                <TableCell sx={celda}>{r.serie}</TableCell>
-                <TableCell sx={{ ...celda, fontWeight: 600 }}>{r.igualA}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
-      {repetidos.length > FILAS_POR_PAGINA && (
-        <TablePagination
-          component="div"
-          count={repetidos.length}
-          page={pagina}
-          onPageChange={(_, p) => setPagina(p)}
-          rowsPerPage={FILAS_POR_PAGINA}
-          rowsPerPageOptions={[FILAS_POR_PAGINA]}
-          labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count}`}
-        />
-      )}
-    </Box>
-  );
-};
-
-/** Solapas del resultado: equipos con errores y equipos repetidos. Ninguno de los dos se cargó. */
-export const SolapasNoCargados = ({ errores, repetidos = [] }) => {
-  const [solapa, setSolapa] = useState(errores.length ? 0 : 1);
-  if (!errores.length && !repetidos.length) return null;
-  return (
-    <Box sx={{ mt: 1 }}>
-      <Typography align="center" sx={{ fontWeight: "bold", fontSize: "1.05rem", my: 1, color: "#1e293b" }}>
-        Equipos que no se cargaron
-      </Typography>
-      <Tabs value={solapa} onChange={(_, v) => setSolapa(v)} sx={{ mb: 1.5, borderBottom: 1, borderColor: "divider" }}>
-        <Tab label={`CON ERRORES (${errores.length})`} sx={{ fontWeight: "bold" }} />
-        <Tab label={`REPETIDOS (${repetidos.length})`} sx={{ fontWeight: "bold" }} />
-      </Tabs>
-      {solapa === 0 && (errores.length
-        ? <TablaFilasErroneas errores={errores} />
-        : <Typography variant="body2" sx={{ color: "#475569" }}>No hay equipos con errores.</Typography>)}
-      {solapa === 1 && (repetidos.length
-        ? <TablaRepetidos repetidos={repetidos} />
-        : <Typography variant="body2" sx={{ color: "#475569" }}>No hay equipos repetidos.</Typography>)}
-    </Box>
-  );
-};
-
-export const TablaFilasErroneas = ({ errores }) => {
-  const [pagina, setPagina] = useState(0);
-  const visibles = errores.slice(pagina * FILAS_POR_PAGINA, (pagina + 1) * FILAS_POR_PAGINA);
-  const celdaError = { color: "#d32f2f", fontSize: "0.78rem" };
-
-  return (
-    <Box>
-      <TableContainer component={Paper} variant="outlined">
-        <Table size="small">
-          <TableHead>
-            <TableRow sx={{ "& th": { color: AZUL, fontWeight: "bold", fontSize: "0.75rem", bgcolor: "#f8fafc" } }}>
-              <TableCell>HOJA</TableCell>
-              <TableCell align="center">FILA</TableCell>
-              <TableCell>ORIGEN</TableCell>
-              <TableCell>TIPO DE EQUIPO</TableCell>
-              <TableCell>SERIE</TableCell>
-              <TableCell>CAMPO</TableCell>
-              <TableCell>ERROR</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {visibles.map((e) => (
-              <TableRow key={`${e.hoja}-${e.fila}`}>
-                <TableCell sx={celdaError}>{e.hoja}</TableCell>
-                <TableCell align="center" sx={celdaError}>
-                  {e.fila}
-                </TableCell>
-                <TableCell sx={celdaError}>{e.origen}</TableCell>
-                <TableCell sx={celdaError}>{e.tipo}</TableCell>
-                <TableCell sx={celdaError}>{e.serie}</TableCell>
-                <TableCell sx={celdaError}>{e.campo}</TableCell>
-                <TableCell sx={{ ...celdaError, fontWeight: 600 }}>{e.error}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
-      {errores.length > FILAS_POR_PAGINA && (
-        <TablePagination
-          component="div"
-          count={errores.length}
-          page={pagina}
-          onPageChange={(_, p) => setPagina(p)}
-          rowsPerPage={FILAS_POR_PAGINA}
-          rowsPerPageOptions={[FILAS_POR_PAGINA]}
-          labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count}`}
-        />
-      )}
-    </Box>
   );
 };
 
@@ -306,114 +255,39 @@ const DialogoAyuda = ({ open, onClose }) => (
     </DialogTitle>
     <DialogContent sx={{ pt: "16px !important" }}>
       <Stack component="ol" spacing={1} sx={{ pl: 2.5, m: 0, "& li": { fontSize: "0.9rem" } }}>
+        <li>Descargue el <b>Excel informativo</b> para ver qué equipamiento pide el trámite en cada origen.</li>
         <li>
-          Descargue el <b>Excel informativo</b> para ver qué equipamiento pide el trámite en cada origen.
-        </li>
-        <li>
-          Descargue la <b>plantilla</b>: viene precargada con los equipos requeridos y con lo que ya cargó.
+          Descargue la <b>plantilla</b>: viene precargada con los equipos requeridos que todavía le faltan cargar. No incluye
+          los equipos que ya cargó.
         </li>
         <li>
           Complete la hoja <b>MARCA_MODELO_SERIE</b> (una fila por unidad) y la hoja <b>SOLO_EXISTENCIA</b> (una fila por
-          equipo, con la cantidad).
+          equipo, con la cantidad). También puede agregar filas para equipos no requeridos.
         </li>
-        <li>Guarde el archivo como .xlsx, presione <b>SELECCIONAR ARCHIVO</b>, elíjalo y presione <b>IMPORTAR</b>.</li>
         <li>
-          Si hay filas que no se cargaron (con error o repetidas), presione <b>DESCARGAR FILAS NO PROCESADAS</b>: es un
-          Excel con solo esas filas y la columna MOTIVO al final. Corríjalas y vuelva a importar ese archivo.
+          Guarde el archivo como .xlsx (hasta {LIMITES.maxBytes / 1024 / 1024} MB y {LIMITES.maxFilas} registros), presione{" "}
+          <b>SELECCIONAR ARCHIVO</b>, elíjalo y presione <b>IMPORTAR</b>.
         </li>
-        <li>Las filas vacías no se importan ni se cuentan. Lo que falte cargar se ve en el panel ORÍGENES.</li>
+        <li>Los equipos nuevos quedan guardados en el trámite al importar. Las filas vacías no se importan ni se cuentan.</li>
         <li>
-          Cada fila es un equipo. Si edita la fila de un equipo ya cargado, al importar se <b>actualiza</b> ese equipo; si
-          completa una fila vacía o agrega una fila, se carga como equipo <b>nuevo</b>. Para corregir un equipo, edite su fila;
-          no la copie.
+          La importación solo agrega equipos: no modifica ni elimina los ya cargados. Para corregir o eliminar un equipo, use
+          la pestaña <b>CARGA MANUAL</b>.
         </li>
-        <li>La importación no elimina equipos. Para eliminar un equipo, use la pestaña CARGA MANUAL.</li>
         <li>
-          Si se equivocó de archivo, presione <b>BORRAR</b> en la lista <b>ARCHIVOS IMPORTADOS</b>: se borran los equipos
-          que se cargaron con ese archivo. Los que ya estaban cargados y el archivo modificó no vuelven a sus datos anteriores.
+          Una fila igual a un equipo ya cargado se informa como <b>repetida</b>. Una fila con el mismo número de serie que otro
+          equipo, pero con otros datos, se informa como <b>error</b>.
         </li>
-        <li>La guía paso a paso completa está en la hoja INSTRUCCIONES de la plantilla y del Excel informativo.</li>
-        <li>GUARDAR BORRADOR conserva los equipos ya importados, pero no el archivo seleccionado ni el último resultado: al volver al trámite, seleccione el Excel otra vez para importarlo.</li>
+        <li>
+          Si hay filas que no se cargaron, presione <b>DESCARGAR FILAS NO PROCESADAS</b>: trae solo esas filas, con el motivo
+          en la columna MOTIVO. Corríjalas y vuelva a importar ese archivo.
+        </li>
+        <li>En el panel <b>ORÍGENES</b> puede ver qué falta completar. Para avanzar, todos los orígenes deben estar <b>COMPLETOS</b>.</li>
       </Stack>
     </DialogContent>
     <DialogActions>
       <Button onClick={onClose} variant="contained" sx={{ bgcolor: AZUL }}>
         ENTENDIDO
       </Button>
-    </DialogActions>
-  </Dialog>
-);
-
-const fechaHora = (iso) => (iso ? new Date(iso).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" }) : "—");
-const equiposTexto = (n) => `${n} ${n === 1 ? "equipo" : "equipos"}`;
-const porOrigenTexto = (unidades) => Object.entries(unidades.reduce((acc, u) => ({ ...acc, [u.origen]: (acc[u.origen] || 0) + 1 }), {}))
-  .map(([origen, n]) => `${origen}: ${n}`).join(" · ");
-
-/** Archivos con equipos cargados en el trámite; cada uno se puede borrar junto con sus equipos. */
-const ArchivosImportados = ({ archivos, onBorrar, deshabilitado }) => (
-  <Paper variant="outlined" sx={{ p: 2 }}>
-    <Typography variant="subtitle2" sx={{ fontWeight: "bold", color: AZUL, mb: 0.5 }}>ARCHIVOS IMPORTADOS</Typography>
-    <Typography variant="body2" sx={{ color: "text.secondary", mb: 1 }}>
-      Si se equivocó de archivo, bórrelo: se borran los equipos que se cargaron con él.
-    </Typography>
-    <TableContainer>
-      <Table size="small">
-        <TableHead>
-          <TableRow>
-            {["ARCHIVO", "IMPORTADO EL", "EQUIPOS CARGADOS", ""].map((t) => (
-              <TableCell key={t} sx={{ fontWeight: "bold", fontSize: "0.75rem", color: AZUL }}>{t}</TableCell>
-            ))}
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {archivos.map((a) => (
-            <TableRow key={a.id} data-importacion={a.id}>
-              <TableCell sx={{ fontSize: "0.8rem" }}>{a.archivo}</TableCell>
-              <TableCell sx={{ fontSize: "0.8rem", whiteSpace: "nowrap" }}>{fechaHora(a.fecha)}</TableCell>
-              <TableCell sx={{ fontSize: "0.8rem" }}>
-                {equiposTexto(a.equipos)}
-                <Typography variant="caption" component="div" sx={{ color: "text.secondary" }}>{porOrigenTexto(a.unidades)}</Typography>
-              </TableCell>
-              <TableCell align="right">
-                <Button size="small" color="error" variant="outlined" startIcon={<DeleteOutlineIcon fontSize="small" />}
-                  disabled={deshabilitado} onClick={() => onBorrar(a)} sx={{ fontWeight: "bold", fontSize: "0.72rem" }}>
-                  BORRAR
-                </Button>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </TableContainer>
-  </Paper>
-);
-
-const DialogoBorrarArchivo = ({ archivo, onCancelar, onConfirmar }) => (
-  <Dialog open={!!archivo} onClose={onCancelar} maxWidth="sm" fullWidth>
-    <DialogTitle sx={{ fontWeight: "bold", color: "#c62828" }}>¿Borrar el archivo importado?</DialogTitle>
-    {archivo && (
-      <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
-        <Typography variant="body2">
-          {archivo.fecha ? (
-            <>Se borrarán los <b>{equiposTexto(archivo.equipos)}</b> que se cargaron con <b>{archivo.archivo}</b> (importado el{" "}
-            {fechaHora(archivo.fecha)}), incluidos los que después se editaron en CARGA MANUAL.</>
-          ) : (
-            <>Se borrarán los <b>{equiposTexto(archivo.equipos)}</b> que se importaron antes de que el sistema registrara de qué
-            archivo viene cada equipo. Los equipos cargados en CARGA MANUAL no se borran.</>
-          )}
-        </Typography>
-        <Typography variant="body2" sx={{ color: "text.secondary" }}>{porOrigenTexto(archivo.unidades)}</Typography>
-        <Typography variant="body2">
-          Los equipos que ya estaban cargados y este archivo modificó no se borran ni vuelven a sus datos anteriores.
-        </Typography>
-        <Alert severity="warning" sx={{ py: 0 }}>
-          Esta acción no se puede deshacer. Para volver a cargar esos equipos, importe el archivo otra vez.
-        </Alert>
-      </DialogContent>
-    )}
-    <DialogActions>
-      <Button onClick={onCancelar}>CANCELAR</Button>
-      <Button onClick={onConfirmar} variant="contained" color="error" startIcon={<DeleteOutlineIcon />}>BORRAR</Button>
     </DialogActions>
   </Dialog>
 );
@@ -428,7 +302,6 @@ const ImportarEquipamientos = ({
   hayCambiosSinGuardar,
   onGuardarPendientes,
   onImportado,
-  onIrACargaManual,
   borrador,
   onActualizarBorrador,
   recuperandoBorrador = false,
@@ -450,21 +323,6 @@ const ImportarEquipamientos = ({
   const [descargando, setDescargando] = useState(null);
   const [ayudaAbierta, setAyudaAbierta] = useState(false);
   const [avisoDescarga, setAvisoDescarga] = useState(null);
-  const [archivoABorrar, setArchivoABorrar] = useState(null);
-  const [avisoBorrado, setAvisoBorrado] = useState(null);
-  const importados = useMemo(() => archivosImportados(equiposCargados), [equiposCargados]);
-
-  const borrarArchivo = () => {
-    const a = archivoABorrar;
-    setArchivoABorrar(null);
-    if (!a || contexto.permiteEditar === false) return;
-    if (hayCambiosSinGuardar) onGuardarPendientes();
-    onImportado(quitarImportacion(equiposCargados, a.id));
-    // Si es el archivo seleccionado o el de la última importación, también se quitan el archivo y su resultado.
-    if (resultado?.importacion?.id === a.id || (a.fecha && archivo?.name === a.archivo))
-      actualizar({ resultado: null, archivo: null, archivoAnterior: null, errorArchivo: null });
-    setAvisoBorrado(`Se borró el archivo ${a.archivo} y los ${equiposTexto(a.equipos)} que se cargaron con él.`);
-  };
   const activo = useRef(true);
   const inventarioActual = useRef(equiposCargados);
   inventarioActual.current = equiposCargados;
@@ -480,7 +338,7 @@ const ImportarEquipamientos = ({
     try {
       if (tipo === "informativo") await descargarLibro(await generarInformativo(contexto), nombres.informativo);
       if (tipo === "plantilla") await descargarLibro(await generarPlantilla(contexto, equiposCargados), nombres.plantilla);
-      if (tipo === "noProcesados") await descargarLibro(await generarArchivoNoProcesados(contexto, resultado), nombres.noProcesados);
+      if (tipo === "noProcesadas") await descargarLibro(await generarArchivoNoProcesadas(contexto, resultado), nombres.noProcesadas);
     } catch (err) {
       console.error(err);
       setAvisoDescarga("No se pudo generar el archivo. Intente nuevamente; no hace falta volver a importar.");
@@ -489,14 +347,18 @@ const ImportarEquipamientos = ({
     }
   };
 
+  // Mensaje de archivo rechazado (HU 7.6, criterio 6): identifica el archivo y el motivo, y nombra el que se conserva.
+  const mensajeRechazo = (nombre, motivo, conservado) =>
+    `${nombre}: ${motivo.replace(/\.$/, "")}. No se procesó ninguna fila.${conservado ? ` Se conserva el archivo seleccionado anteriormente (${conservado.name}).` : ""}`;
+
   const seleccionar = (file) => {
     if (!file) return;
-    if (!file.name.toLowerCase().endsWith(".xlsx") || file.size > LIMITES.maxBytes) {
-      setErrorArchivo(`Seleccione un archivo .xlsx de hasta ${LIMITES.maxBytes / 1024 / 1024} MB. Se conserva el archivo anterior.`);
+    const motivo = !file.name.toLowerCase().endsWith(".xlsx") ? MENSAJES_ARCHIVO.A2 : file.size > LIMITES.maxBytes ? MENSAJES_ARCHIVO.A3 : null;
+    if (motivo) {
+      setErrorArchivo(mensajeRechazo(file.name, motivo, archivo));
       return;
     }
     setAvisoDescarga(null);
-    setAvisoBorrado(null);
     // Se recuerda el archivo anterior: si el nuevo se rechaza entero, se vuelve a ese.
     actualizar({ archivo: file, archivoAnterior: archivo || null, errorArchivo: null, resultado: null });
   };
@@ -523,13 +385,14 @@ const ImportarEquipamientos = ({
           resultado: null,
           archivo: archivoAnterior || archivo,
           archivoAnterior: null,
-          errorArchivo: `${archivo.name}: ${r.errorArchivo.replace(/\.$/, "")}. No se procesó ninguna fila del archivo.${archivoAnterior ? ` Se conserva el archivo seleccionado anteriormente (${archivoAnterior.name}).` : ""}`,
+          errorArchivo: mensajeRechazo(archivo.name, r.errorArchivo, archivoAnterior),
         });
       } else {
         if (hayCambiosSinGuardar) onGuardarPendientes();
         onImportado(r.equiposCargados);
         const { equiposCargados: equipos, ...resumen } = r;
-        actualizar({ resultado: { ...resumen, importadoEn: new Date().toISOString() }, archivoAnterior: null, errorArchivo: null });
+        // "id" solo distingue una importación de la siguiente (para reiniciar las solapas); no se muestra.
+        actualizar({ resultado: { ...resumen, id: Date.now() }, archivoAnterior: null, errorArchivo: null });
       }
     } catch (err) {
       console.error(err);
@@ -565,7 +428,6 @@ const ImportarEquipamientos = ({
       </Stack>
 
       {avisoDescarga && <Alert severity="warning">{avisoDescarga}</Alert>}
-      {avisoBorrado && <Alert severity="success" onClose={() => setAvisoBorrado(null)}>{avisoBorrado}</Alert>}
       {hayCambiosSinGuardar && (
         <Alert severity="warning">Tiene cambios sin guardar. Se guardarán antes de importar el archivo.</Alert>
       )}
@@ -603,9 +465,8 @@ const ImportarEquipamientos = ({
 
       {resultado && (
         <Paper variant="outlined" sx={{ p: 2.5, display: "flex", flexDirection: "column", gap: 1 }}>
-          <ResultadoImportacion resultado={resultado} onIrACargaManual={onIrACargaManual}
-            onDescargarNoProcesados={() => descargar("noProcesados")} descargando={descargando} />
-          <SolapasNoCargados key={resultado.importadoEn} errores={resultado.errores} repetidos={resultado.repetidos} />
+          <ResultadoImportacion key={resultado.id} resultado={resultado}
+            onDescargarNoProcesadas={() => descargar("noProcesadas")} descargando={descargando} />
 
           {/* Barra de botones (Documento de estilo, "Importación de recursos") */}
           <Box
@@ -632,11 +493,6 @@ const ImportarEquipamientos = ({
         </Paper>
       )}
 
-      {importados.length > 0 && (
-        <ArchivosImportados archivos={importados} onBorrar={setArchivoABorrar}
-          deshabilitado={procesando || recuperandoBorrador || guardandoBorrador || contexto.permiteEditar === false} />
-      )}
-      <DialogoBorrarArchivo archivo={archivoABorrar} onCancelar={() => setArchivoABorrar(null)} onConfirmar={borrarArchivo} />
 
       <DialogoAyuda open={ayudaAbierta} onClose={() => setAyudaAbierta(false)} />
     </Box>

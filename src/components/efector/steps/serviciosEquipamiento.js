@@ -160,20 +160,15 @@ export const origenesSeleccionados = (servicios = {}, infraestructura = {}, cata
   ];
 };
 
-// Base explícita de las reglas del prototipo: el servicio y sus camas son
-// orígenes distintos. Nunca se debe sustituir una cantidad ausente por 1.
-const BASE_DE_SERVICIO = {
-  "UNIDAD CORONARIA": "UNIDAD CORONARIA",
-  "UNIDAD DE CUIDADOS INTERMEDIOS": "UNIDAD CUIDADOS INTERMEDIOS",
-  "UNIDAD DE TERAPIA INTENSIVA": "TERAPIA INTENSIVA ADULTOS",
-  "UNIDAD DE TERAPIA INTENSIVA NEONATAL": "NEONATOLOGIA",
-  "UNIDAD DE TERAPIA INTENSIVA PEDIATRICA": "TERAPIA INTENSIVA PEDIATRICA",
-  "GUARDIA": "GUARDIA",
-};
-
+// Cada regla se calcula con la cantidad de su propio origen. Los servicios, servicios complementarios y servicios
+// con internación solo se seleccionan (no se declara cantidad): su cantidad es 1. Las camas, puestos, salas y
+// consultorios usan la cantidad declarada en Servicios.
 export const calcularRequisitosEquipamiento = (reglas, origenes, tipologia) => {
+  // Si la tipología tiene configuración propia, se usa solo esa (las reglas sin tipología del prototipo anterior no se suman).
+  const tieneConfiguracion = !!tipologia && reglas.some((r) => r.tipologia && claveTipologia(r.tipologia) === claveTipologia(tipologia));
   const calculados = reglas.flatMap((regla) => {
   if (regla.tipologia && tipologia && claveTipologia(regla.tipologia) !== claveTipologia(tipologia)) return [];
+  if (!regla.tipologia && tieneConfiguracion) return [];
   const categoria = categoriaDeTipo(regla.tipo);
   const origen = origenes.find((o) => nombreCanonico(o.nombreBase, esCantidad(o.categoriaId)) === nombreCanonico(regla.origen, esCantidad(categoria))
     && (esCantidad(categoria) === esCantidad(o.categoriaId)));
@@ -183,30 +178,18 @@ export const calcularRequisitosEquipamiento = (reglas, origenes, tipologia) => {
     ? origenes.find((o) => o.categoriaId === "SALA" && nombreCanonico(o.nombreBase) === nombreCanonico(regla.origen)) : null);
   if (!destino) return [];
   const modo = normalizarOrigen(regla.tipoRegla || "UNICO");
-  let baseOrigen = destino;
-  let baseEsperada = "";
-  if (modo !== "UNICO" && !esCantidad(destino.categoriaId)) {
-    const buscado = regla.origenBase || BASE_DE_SERVICIO[nombreCanonico(destino.nombreBase)];
-    baseEsperada = buscado || "";
-    baseOrigen = buscado ? origenes.find((o) => esCantidad(o.categoriaId)
-      && nombreCanonico(o.nombreBase) === nombreCanonico(buscado)) : null;
-  }
+  const baseOrigen = { nombre: destino.nombre, cantidad: esCantidad(destino.categoriaId) ? Number(destino.cantidad) || 0 : 1 };
   const minimo = Number(regla.cantidadMinima) || 1;
   let cantidad = minimo;
   let errorCalculo = "";
-  if (modo !== "UNICO" && !baseOrigen) {
-    cantidad = 0;
-    errorCalculo = baseEsperada
-      ? `Debe declarar la infraestructura de base (${baseEsperada}) para calcular ${regla.equipamiento} de ${destino.nombre}.`
-      : `Configuración incompleta: falta definir qué camas, puestos o salas utiliza la regla de ${regla.equipamiento} de ${destino.nombre}.`;
-  } else if (modo === "PROPORCIONAL") {
+  if (modo === "PROPORCIONAL") {
     const base = Number(regla.base);
     if (!(base > 0)) { cantidad = 0; errorCalculo = `La regla de ${regla.equipamiento} no tiene una base válida.`; }
     else cantidad = Math.ceil(baseOrigen.cantidad / base) * minimo;
   } else if (modo === "LINEAL") cantidad = baseOrigen.cantidad * minimo;
   return [{ ...regla, origen: destino.clave, origenNombre: destino.nombre, origenTipo: destino.tipo,
-    origenId: destino.id, infraestructuraCalculo: baseOrigen?.nombre || "",
-    cantidadInfraestructura: baseOrigen?.cantidad ?? null, cantidadFinalCalculada: cantidad, errorCalculo,
+    origenId: destino.id, infraestructuraCalculo: modo === "UNICO" ? "" : baseOrigen.nombre,
+    cantidadInfraestructura: modo === "UNICO" ? null : baseOrigen.cantidad, cantidadFinalCalculada: cantidad, errorCalculo,
     _prioridad: Number(normalizarOrigen(regla.origen) === normalizarOrigen(destino.nombreBase)) * 4
       + Number(esCantidad(categoria) === esCantidad(destino.categoriaId)) * 2
       + Number(!!regla.requiereSerie) }];

@@ -439,13 +439,9 @@ const EquipamientosLabV3 = ({
       const sinEste = prev.filter(
         (c) => !(c.id === form.id && c.subId === form.subId),
       );
-      // Se conserva de qué archivo se importó el equipo y la clave de su fila (si los tiene).
-      const anterior = prev.find((c) => c.id === form.id && c.subId === form.subId);
       return [
         ...sinEste,
         {
-          ...(anterior?.claveFila ? { claveFila: anterior.claveFila } : {}),
-          ...(anterior?.importacion ? { importacion: anterior.importacion } : {}),
           ...form,
           equipamiento: finalEquipamiento,
           marca: form.soloExistencia ? "SÓLO EXISTENCIA" : form.marca,
@@ -513,17 +509,6 @@ const EquipamientosLabV3 = ({
     [serviceNames, selectedServices, infraSelection, requisitosDB, tiposDeEquipo, numeroTramite, idTramite, origenesActivos, readOnly],
   );
 
-  // En la pestaña IMPORTAR ARCHIVO, cada origen muestra qué cambió con la última importación.
-  const resultadoImportacion = borradorImportacion?.resultado;
-  const resumenImportacion = (origen) => {
-    if (!resultadoImportacion) return null;
-    const c = resultadoImportacion.porOrigen?.[origen];
-    const partes = c ? [
-      [c.nuevos, "nuevo", "nuevos"], [c.actualizados, "actualizado", "actualizados"],
-      [c.errores, "con error", "con error"], [c.repetidos, "repetido", "repetidos"],
-    ].filter(([n]) => n > 0).map(([n, uno, varios]) => `${n} ${n === 1 ? uno : varios}`) : [];
-    return partes.length ? `Importación: ${partes.join(" · ")}` : "Importación: sin cambios";
-  };
 
 
   return (
@@ -605,11 +590,10 @@ const EquipamientosLabV3 = ({
                 >
                   <ListItemText
                     primary={(() => { const o = origenesActivos.find((x) => x.clave === s); return o ? `${o.nombre}${o.cantidad > 1 ? ` (x${o.cantidad})` : ""}` : s; })()}
-                    secondary={pestana === 1 ? resumenImportacion(s) : null}
                     slotProps={{ primary: {
                       fontSize: "0.8rem",
                       fontWeight: 700,
-                    }, secondary: { fontSize: "0.7rem", color: "#475569" } }}
+                    } }}
                   />
                   <Chip
                     label={isCompleto ? "COMPLETO" : "INCOMPLETO"}
@@ -646,7 +630,6 @@ const EquipamientosLabV3 = ({
           guardandoBorrador={guardandoBorrador}
           onGuardarPendientes={() => setHayCambiosSinGuardar(false)}
           onImportado={(nuevos) => setEquiposCargados(nuevos)}
-          onIrACargaManual={() => setPestana(0)}
         />
       )}
 
