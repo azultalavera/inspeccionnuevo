@@ -29,6 +29,7 @@ import ModuloTramites from './pages/ModuloTramites'
 import BandejaTodasInspeccionesPage from './pages/BandejaTodasInspeccionesPage'
 import BandejaDenunciasAgente from './pages/BandejaDenunciasAgente'
 import FormularioDenunciaEfector from './pages/FormularioDenunciaEfector'
+import ResolucionPage from "./components/resolucion/ResolucionPage"
 import VerTramitePage from './components/efector/VerTramitePage'
 import NuevaOrdenDenunciaPage from './pages/NuevaOrdenDenunciaPage'
 import TramitesEnCurso from './components/efector/TramitesEnCurso'
@@ -115,6 +116,7 @@ function AppRoutes() {
             <Route path="expedientes" element={<BandejaExpedientesAbiertos />} />
             <Route path="bandeja" element={<BandejaTramites />} />
             <Route path="alertas-rutina" element={<BandejaAlertasRutina />} />
+            <Route path="resolucion/:id" element={<ResolucionPage />} />
             <Route path="establecimientos" element={<BandejaEstablecimientos />} />
           </Route>
           <Route path="/auditor/inspeccion/:id" element={<PantallaInspeccion />} />
@@ -154,6 +156,7 @@ function AppRoutes() {
             <Route path="home" element={<HomeDashboard />} />
             <Route path="expedientes" element={<BandejaExpedientesAbiertos />} />
             <Route path="bandeja" element={<BandejaTramites />} />
+            <Route path="resolucion/:id" element={<ResolucionPage />} />
             <Route path="establecimientos" element={<BandejaEstablecimientos />} />
           </Route>
         </>

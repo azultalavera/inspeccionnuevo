@@ -5,6 +5,8 @@ import { useAuth } from '../context/AuthContext'
 import { ESTADO_CONFIG, type EstadoTramite, type Tramite } from '../data/mockData'
 import UserAvatarMenu from '../components/UserAvatarMenu'
 import TableActionsMenu from '../components/TableActionsMenu'
+// @ts-ignore
+import { estadoSegunResolucion, ESTADOS_CON_RESOLUCION } from '../components/resolucion/resolucionStore'
 import FiltrosBusqueda, { type FilterFieldConfig } from '../components/FiltrosBusqueda'
 
 const ESTADO_FILTROS: { value: EstadoTramite | 'TODOS'; label: string; icon: string }[] = [
@@ -273,8 +275,11 @@ function TramiteCard({ t, onAction, onCertificado }: { t: Tramite; onAction: () 
 
 // ── Main Component ────────────────────────────────────────────────
 export default function BandejaTramites() {
-  const { tramites, iniciarInspeccion } = useApp()
+  const { tramites: tramitesBase, iniciarInspeccion } = useApp()
+  // El estado refleja el avance de la resolución (En Protocolización / Finalizado)
+  const tramites = tramitesBase.map(t => ({ ...t, estado: estadoSegunResolucion(t) as EstadoTramite }))
   const { user } = useAuth()
+  const puedeVerResolucion = user?.rol === 'AUDITOR' || user?.rol === 'PROTOCOLIZADOR'
   const navigate = useNavigate()
   const isTablet = useIsTablet()
   
@@ -687,7 +692,9 @@ export default function BandejaTramites() {
                     case 'ACEPTADO_DOC_AUDITORIA':
                     case 'EN_INSPECCION':
                       return 'Inspección';
-                    case 'PENDIENTE_PROTOCOLIZAR': return 'Protocolización';
+                    case 'PENDIENTE_PROTOCOLIZAR':
+                    case 'EN_PROTOCOLIZACION': return 'Protocolización';
+                    case 'FINALIZADO': return 'Finalizado';
                     case 'ACEPTADO_INSPECCION': return 'Finalizado';
                     default: return 'Mesa de Entradas';
                   }
@@ -734,6 +741,11 @@ export default function BandejaTramites() {
                             label: 'Revisar Respuestas',
                             icon: 'rate_review',
                             onClick: () => handleVerValidacion(t.id)
+                          }] : []),
+                          ...(puedeVerResolucion && ESTADOS_CON_RESOLUCION.includes(t.estado) ? [{
+                            label: 'Ver Resolución',
+                            icon: 'description',
+                            onClick: () => navigate(`/${user?.rol === 'PROTOCOLIZADOR' ? 'protocolizador' : 'auditor'}/resolucion/${t.id}`)
                           }] : []),
                           {
                             label: 'Certificado Trámite en Curso',
