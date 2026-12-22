@@ -27,12 +27,15 @@ import {
   InfoOutlined as InfoOutlinedIcon,
   UploadFile as UploadFileIcon,
   FileUpload as FileUploadIcon,
+  PictureAsPdf as PdfIcon,
 } from "@mui/icons-material";
 import {
+  descargarArchivo,
   descargarLibro,
   generarArchivoNoProcesadas,
   generarInformativo,
   generarPlantilla,
+  guiaPasoAPaso,
   LIMITES,
   MENSAJES_ARCHIVO,
   nombresDeArchivo,
@@ -40,6 +43,7 @@ import {
   revisionInventario,
   revisionServicios,
 } from "./excelEquipamientos";
+import { generarInstructivoPdf } from "./pdfInstructivoEquipamientos";
 import { nuevoBorradorImportacion } from "./borradorImportacion";
 
 const AZUL = "#005596";
@@ -53,10 +57,11 @@ const BotonesDescarga = ({ onInformativo, onPlantilla, deshabilitado, descargand
       variant="contained"
       size="small"
       onClick={onInformativo}
+      startIcon={<PdfIcon />}
       disabled={deshabilitado || !!descargando}
       sx={{ bgcolor: VIOLETA, fontWeight: "bold", "&:hover": { bgcolor: "#6a1b9a" } }}
     >
-      {descargando === "informativo" ? "Generando…" : "DESCARGAR EXCEL INFORMATIVO"}
+      {descargando === "informativo" ? "Generando PDF…" : "DESCARGAR INSTRUCTIVO PDF"}
     </Button>
     <Button
       variant="contained"
@@ -65,7 +70,7 @@ const BotonesDescarga = ({ onInformativo, onPlantilla, deshabilitado, descargand
       disabled={deshabilitado || !!descargando}
       sx={{ bgcolor: AZUL, fontWeight: "bold", "&:hover": { bgcolor: "#00386f" } }}
     >
-      {descargando === "plantilla" ? "Generando…" : "DESCARGAR PLANTILLA"}
+      {descargando === "plantilla" ? "Generando…" : "DESCARGAR PLANTILLA EXCEL"}
     </Button>
   </Stack>
 );
@@ -248,40 +253,24 @@ export const ResultadoImportacion = ({ resultado, onDescargarNoProcesadas, desca
   );
 };
 
-const DialogoAyuda = ({ open, onClose }) => (
+const DialogoAyuda = ({ open, onClose, onDescargar, deshabilitado, descargando }) => (
   <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
     <DialogTitle sx={{ bgcolor: AZUL, color: "white", fontWeight: "bold", textAlign: "center" }}>
       AYUDA: IMPORTAR EQUIPAMIENTO
     </DialogTitle>
     <DialogContent sx={{ pt: "16px !important" }}>
-      <Stack component="ol" spacing={1} sx={{ pl: 2.5, m: 0, "& li": { fontSize: "0.9rem" } }}>
-        <li>Descargue el <b>Excel informativo</b> para ver qué equipamiento pide el trámite en cada origen.</li>
-        <li>
-          Descargue la <b>plantilla</b>: viene precargada con los equipos requeridos que todavía le faltan cargar. No incluye
-          los equipos que ya cargó.
-        </li>
-        <li>
-          Complete la hoja <b>MARCA_MODELO_SERIE</b> (una fila por unidad) y la hoja <b>SOLO_EXISTENCIA</b> (una fila por
-          equipo, con la cantidad). También puede agregar filas para equipos no requeridos.
-        </li>
-        <li>
-          Guarde el archivo como .xlsx (hasta {LIMITES.maxBytes / 1024 / 1024} MB y {LIMITES.maxFilas} registros), presione{" "}
-          <b>SELECCIONAR ARCHIVO</b>, elíjalo y presione <b>IMPORTAR</b>.
-        </li>
-        <li>Los equipos nuevos quedan guardados en el trámite al importar. Las filas vacías no se importan ni se cuentan.</li>
-        <li>
-          La importación solo agrega equipos: no modifica ni elimina los ya cargados. Para corregir o eliminar un equipo, use
-          la pestaña <b>CARGA MANUAL</b>.
-        </li>
-        <li>
-          Una fila igual a un equipo ya cargado se informa como <b>repetida</b>. Una fila con el mismo número de serie que otro
-          equipo, pero con otros datos, se informa como <b>error</b>.
-        </li>
-        <li>
-          Si hay filas que no se cargaron, presione <b>DESCARGAR FILAS NO PROCESADAS</b>: trae solo esas filas, con el motivo
-          en la columna MOTIVO. Corríjalas y vuelva a importar ese archivo.
-        </li>
-        <li>En el panel <b>ORÍGENES</b> puede ver qué falta completar. Para avanzar, todos los orígenes deben estar <b>COMPLETOS</b>.</li>
+      <Stack spacing={2}>
+        <Typography variant="body2">
+          El instructivo PDF reúne la guía paso a paso, los orígenes declarados, el equipamiento requerido y sus cantidades,
+          los datos obligatorios, el catálogo de equipos y las condiciones válidas.
+        </Typography>
+        <Typography variant="body2">
+          Se genera con la información actual del trámite. Para completar e importar los equipos, descargue la plantilla Excel.
+        </Typography>
+        <Button variant="contained" startIcon={<PdfIcon />} onClick={onDescargar}
+          disabled={deshabilitado || !!descargando} sx={{ bgcolor: AZUL, fontWeight: "bold" }}>
+          {descargando === "informativo" ? "Generando PDF…" : "DESCARGAR INSTRUCTIVO PDF"}
+        </Button>
       </Stack>
     </DialogContent>
     <DialogActions>
@@ -336,7 +325,11 @@ const ImportarEquipamientos = ({
     setDescargando(tipo);
     setAvisoDescarga(null);
     try {
-      if (tipo === "informativo") await descargarLibro(await generarInformativo(contexto), nombres.informativo);
+      if (tipo === "informativo") {
+        const informacion = await generarInformativo(contexto);
+        const pdf = generarInstructivoPdf(informacion, guiaPasoAPaso(), contexto);
+        descargarArchivo(new File([pdf], nombres.informativo, { type: "application/pdf" }));
+      }
       if (tipo === "plantilla") await descargarLibro(await generarPlantilla(contexto, equiposCargados), nombres.plantilla);
       if (tipo === "noProcesadas") await descargarLibro(await generarArchivoNoProcesadas(contexto, resultado), nombres.noProcesadas);
     } catch (err) {
@@ -437,7 +430,7 @@ const ImportarEquipamientos = ({
           <Box sx={{ width: "100%", bgcolor: "#e3f2fd", border: "1px solid #90caf9", borderRadius: 1.5, p: 2 }}>
             <Typography variant="body2" sx={{ color: "#0d47a1", display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
               <InfoOutlinedIcon fontSize="small" />
-              Recuerde que el archivo Excel debe respetar el formato de la plantilla, que puede descargar a continuación.
+              Consulte el instructivo PDF y complete la plantilla Excel respetando sus hojas y columnas.
             </Typography>
             <Box sx={{ display: "flex", justifyContent: "center" }}>
               <BotonesDescarga {...propsDescargas} />
@@ -494,7 +487,8 @@ const ImportarEquipamientos = ({
       )}
 
 
-      <DialogoAyuda open={ayudaAbierta} onClose={() => setAyudaAbierta(false)} />
+      <DialogoAyuda open={ayudaAbierta} onClose={() => setAyudaAbierta(false)}
+        onDescargar={propsDescargas.onInformativo} deshabilitado={propsDescargas.deshabilitado} descargando={descargando} />
     </Box>
   );
 };

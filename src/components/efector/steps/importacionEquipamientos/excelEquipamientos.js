@@ -1,5 +1,5 @@
 // Prototipo: importación de equipamientos desde Excel.
-// Genera el Excel informativo, la plantilla (vacía) y el archivo con las filas no procesadas (errores y repetidas),
+// Prepara la información del instructivo PDF, la plantilla y el archivo con las filas no procesadas (errores y repetidas),
 // y procesa el archivo que sube el Efector. La importación solo agrega equipos: cada fila
 // se carga como nueva, tiene un error o está repetida. Modificar o quitar equipos se hace en CARGA MANUAL.
 // Las reglas siguen el "Informe - Propuesta de importación de equipamientos" (secciones 4.4 a 4.8).
@@ -150,7 +150,7 @@ export const descargarArchivo = (archivo) => {
 export const nombresDeArchivo = (numeroTramite) => {
   const sufijo = `Trámite N° ${numeroTramite || "s-n"}.xlsx`;
   return {
-    informativo: `Equipamiento - Informativo - ${sufijo}`,
+    informativo: `Equipamiento - Instructivo - Trámite N° ${numeroTramite || "s-n"}.pdf`,
     plantilla: `Equipamiento - Plantilla - ${sufijo}`,
     noProcesadas: `Equipamiento - Filas no procesadas - ${sufijo}`,
   };
@@ -328,33 +328,15 @@ const pintar = (celda, argb) => {
   celda.fill = { type: "pattern", pattern: "solid", fgColor: { argb } };
 };
 
-const hojaDeTexto = (libro, nombre, lineas) => {
-  const hoja = libro.addWorksheet(nombre);
-  hoja.getColumn(1).width = 140;
-  lineas.forEach((linea, i) => {
-    const celda = hoja.getCell(i + 1, 1);
-    celda.value = linea;
-    celda.alignment = { wrapText: true, vertical: "top" };
-    hoja.getRow(i + 1).height = Math.max(18, Math.ceil(linea.length / 135) * 16);
-    // Títulos de sección de la guía: "4. COMPLETE LOS EQUIPOS POR UNIDAD (HOJA MARCA_MODELO_SERIE)"
-    if (/^\d+\. [A-ZÁÉÍÓÚÑ /—()_]+$/.test(linea) || /^GUÍA /.test(linea)) {
-      celda.font = { bold: true, color: { argb: COLOR.encabezado } };
-      pintar(celda, COLOR.precarga);
-    }
-    if (i === 0) celda.font = { bold: true, size: 13, color: { argb: COLOR.encabezado } };
-  });
-  return hoja;
-};
-
-// Guía paso a paso. Va en la hoja INSTRUCCIONES del informativo y de la plantilla.
-const guiaPasoAPaso = () => [
+// Guía única: se muestra al principio del PDF, sin repetirla en los archivos Excel.
+export const guiaPasoAPaso = () => [
   "GUÍA PASO A PASO PARA IMPORTAR EQUIPAMIENTOS",
   "El Excel es opcional: puede cargar los equipos en CARGA MANUAL, por Excel o combinar las dos formas. El Excel solo agrega equipos nuevos: para modificar o eliminar un equipo ya cargado, use CARGA MANUAL.",
   "1. REVISE SERVICIOS",
   "• En el paso Servicios, declare los servicios, camas y salas reales del establecimiento y presione REVISAR DATOS. De eso depende qué equipamiento se pide en cada origen.",
   "2. DESCARGUE LA PLANTILLA",
-  "• En el paso Equipamientos, pestaña IMPORTAR ARCHIVO, presione DESCARGAR PLANTILLA. La plantilla trae una fila por cada equipo requerido que todavía falta cargar, con el tipo de origen, el origen y el tipo de equipo ya completos. No trae los equipos que ya están cargados.",
-  "• Si quiere ver qué se pide en cada origen y qué datos son obligatorios, presione DESCARGAR EXCEL INFORMATIVO (es solo de consulta).",
+  "• En el paso Equipamientos, pestaña IMPORTAR ARCHIVO, presione DESCARGAR PLANTILLA EXCEL. La plantilla trae una fila por cada equipo requerido que todavía falta cargar, con el tipo de origen, el origen y el tipo de equipo ya completos. No trae los equipos que ya están cargados.",
+  "• Este PDF reúne las instrucciones y la información de consulta: orígenes, requisitos, datos obligatorios, catálogo y condiciones. Su índice permite ir directamente a cada sección.",
   "• Si después cambia Servicios, descargue una plantilla nueva: las listas de la plantilla son las de los servicios declarados al descargarla. Si importa una plantilla anterior, el sistema le avisa qué servicios se agregaron o se quitaron.",
   "3. ABRA EL ARCHIVO EN EXCEL",
   "• Abra el archivo descargado. Si aparece la barra amarilla VISTA PROTEGIDA, presione HABILITAR EDICIÓN.",
@@ -363,15 +345,14 @@ const guiaPasoAPaso = () => [
   "• Use una fila por cada equipo físico que quiera agregar. Complete las filas que trae la plantilla (los equipos requeridos que faltan) o agregue filas nuevas en cualquier lugar de la hoja. Las filas que deje sin marca, modelo ni serie no se importan.",
   "• TIPO DE ORIGEN, ORIGEN y TIPO DE EQUIPO: haga clic en la celda, presione la flecha que aparece a la derecha y elija de la lista, en ese orden. La lista de ORIGEN muestra los orígenes del tipo elegido, y la de TIPO DE EQUIPO, los equipos de ese origen.",
   "• Un mismo nombre puede estar en dos tipos de origen (por ejemplo, UNIDAD CORONARIA en SERVICIOS CON INTERNACIÓN y en CAMAS/PUESTOS): son orígenes distintos y cada uno pide su propio equipamiento.",
-  "• DATOS OBLIGATORIOS: al elegir el origen y el tipo de equipo, esta columna muestra qué datos pide ese equipo en ese origen entre MARCA, MODELO y SERIE (por ejemplo, \"MARCA Y MODELO\"). Es solo informativa: no la complete. Lo que pide cada equipo en cada origen también está en el Excel informativo (hoja REQUISITOS_POR_ORIGEN).",
+  "• DATOS OBLIGATORIOS: al elegir el origen y el tipo de equipo, esta columna muestra qué datos pide ese equipo en ese origen entre MARCA, MODELO y SERIE (por ejemplo, \"MARCA Y MODELO\"). Es solo informativa: no la complete. También puede consultar la sección Equipamiento requerido por origen de este PDF.",
   "• MARCA, MODELO y SERIE: escriba los datos reales del equipo. Las columnas con (**) son obligatorias según el equipo, como indica DATOS OBLIGATORIOS.",
-  "• La CONDICIÓN siempre es obligatoria y el NÚMERO DE PM siempre es opcional, para todos los equipos.",
   "• CONDICIÓN: elija PROPIO o TERCERIZADO de la lista. Es obligatoria.",
   `• NÚMERO DE PM: es opcional. Si lo completa, use hasta ${LIMITES.pmMax} letras o números, sin guiones ni espacios.`,
   "• Si el equipo no está en la lista, elija OTRO en TIPO DE EQUIPO y escriba su nombre en NOMBRE DEL EQUIPO.",
   "• Los equipos que el origen exige van en la hoja que corresponde según el trámite. Si el origen NO exige el equipo (equipo extra u OTRO), usted elige: por unidad en esta hoja, con marca, modelo y serie, o por cantidad en SOLO_EXISTENCIA. DATOS OBLIGATORIOS indica la forma sugerida. En cada origen, un mismo equipo extra va en una sola de las dos hojas.",
   "• Si no tiene un dato, deje la celda vacía: no escriba un guion.",
-  "• Ejemplo: SERVICIO | GUARDIA | CARDIODESFIBRILADOR | (vacío) | MINDRAY | BENEHEART D3 | SN-20481 | PROPIO | PM123",
+  "• Ejemplo por unidad: SERVICIO / GUARDIA / CARDIODESFIBRILADOR. Marca: MINDRAY; modelo: BENEHEART D3; serie: SN20481; condición: PROPIO; PM opcional: PM123. DATOS OBLIGATORIOS se completa automáticamente.",
   "5. COMPLETE LOS EQUIPOS POR CANTIDAD (HOJA SOLO_EXISTENCIA)",
   `• Use una sola fila por origen y tipo de equipo. En CANTIDAD DECLARADA escriba cuántos tiene: un número entero de ${LIMITES.cantidadMin} a ${LIMITES.cantidadMax}. CANTIDAD REQUERIDA es solo informativa.`,
   "• Si escribe el mismo equipo del mismo origen en más de una fila, ninguna de esas filas se carga: todas quedan con error. Déjelo en una sola fila, con la cantidad total.",
@@ -433,30 +414,12 @@ const hojaDeTabla = (libro, nombre, columnas, filas) => {
   return hoja;
 };
 
-// ─── Excel informativo (sección 4.4) ─────────────────────────────────────────
+// ─── Datos del instructivo PDF (sección 4.4) ─────────────────────────────────
 
 export const generarInformativo = async (ctx) => {
   const ExcelJS = await cargarExcelJS();
   const libro = new ExcelJS.Workbook();
   libro.creator = "ClicSalud - Prototipo";
-
-  hojaDeTexto(libro, HOJAS.instrucciones, [
-    "EXCEL INFORMATIVO DE EQUIPAMIENTO",
-    `Trámite N° ${ctx.numeroTramite || "s/n"} - Generado el ${new Date().toLocaleString("es-AR")}`,
-    "",
-    "Este archivo informa qué equipamiento pide el trámite. No se importa: es de consulta.",
-    "Hoja ORIGENES_DEL_TRAMITE: los orígenes declarados en el paso Servicios, con su tipo de origen, escritos tal como se deben usar en la plantilla.",
-    "Hoja REQUISITOS_POR_ORIGEN: el equipamiento mínimo de cada origen, con su forma de carga y la cantidad requerida calculada.",
-    "Hoja TIPOS_DE_EQUIPO: todos los tipos de equipo que se pueden declarar. La forma de carga es solo una sugerencia para los equipos que el origen no exige (extras); para los que el origen exige, vale la de REQUISITOS_POR_ORIGEN.",
-    "Hoja CONDICIONES: valores válidos para la columna CONDICIÓN.",
-    "",
-    "Forma de carga:",
-    "  SÓLO EXISTENCIA: se declara solo la cantidad (hoja SOLO_EXISTENCIA de la plantilla).",
-    "  MARCA/MODELO/SERIE: se declara una fila por unidad, con marca, modelo, serie, condición y número de PM opcional (hoja MARCA_MODELO_SERIE).",
-    "  Si el origen exige el equipo, la forma de carga es la de REQUISITOS_POR_ORIGEN. Si no lo exige (extra u OTRO), usted la elige; TIPOS_DE_EQUIPO muestra la sugerida.",
-    "",
-    ...guiaPasoAPaso(),
-  ]);
 
   hojaDeTabla(
     libro,
@@ -521,20 +484,6 @@ export const generarInformativo = async (ctx) => {
 
 // ─── Plantilla (sección 4.5) ─────────────────────────────────────────────────
 
-const INSTRUCCIONES_PLANTILLA = (ctx, conErrores) => [
-  conErrores ? "FILAS NO PROCESADAS - IMPORTACIÓN DE EQUIPAMIENTO" : "PLANTILLA DE IMPORTACIÓN DE EQUIPAMIENTO",
-  `Trámite N° ${ctx.numeroTramite || "s/n"} - Plantilla versión ${VERSION_PLANTILLA} - Generado el ${new Date().toLocaleString("es-AR")}`,
-  "",
-  ...(conErrores
-    ? [
-        "Este archivo tiene solo las filas que no se cargaron en la última importación, por un error o por estar repetidas. La columna MOTIVO indica qué corregir o con qué fila o equipo coincide, y las celdas a corregir están en rojo.",
-        "Corrija las filas, guarde el archivo e impórtelo (paso 7 de la guía). La columna MOTIVO se ignora al importar.",
-        "",
-      ]
-    : []),
-  ...guiaPasoAPaso(),
-];
-
 const COLUMNA_MOTIVO = { key: "motivo", header: "MOTIVO", width: 80 };
 
 // Nombres definidos sobre la hoja LISTAS: acortan las fórmulas de las listas encadenadas
@@ -576,8 +525,6 @@ const construirLibroPlantilla = async (ctx, { filasMMS = [], filasSE = [], conEr
   const ExcelJS = await cargarExcelJS();
   const libro = new ExcelJS.Workbook();
   libro.creator = "ClicSalud - Prototipo";
-
-  hojaDeTexto(libro, HOJAS.instrucciones, INSTRUCCIONES_PLANTILLA(ctx, conErrores));
 
   const colsMMS = conErrores ? [...COLUMNAS_MMS, COLUMNA_MOTIVO] : COLUMNAS_MMS;
   const colsSE = conErrores ? [...COLUMNAS_SE, COLUMNA_MOTIVO] : COLUMNAS_SE;
@@ -766,7 +713,7 @@ const construirLibroPlantilla = async (ctx, { filasMMS = [], filasSE = [], conEr
   control.addRow(["ORIGENES", JSON.stringify(ctx.origenes.map((o) => [o.clave, o.nombre, o.cantidad]))]);
   control.state = "hidden";
 
-  libro.views = [{ activeTab: 1 }];
+  libro.views = [{ activeTab: 0 }];
   return libro;
 };
 
