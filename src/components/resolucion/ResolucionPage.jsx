@@ -35,8 +35,7 @@ import AddToDriveOutlinedIcon from "@mui/icons-material/AddToDriveOutlined";
 import { useApp } from "../../context/AppContext";
 import { useAuth } from "../../context/AuthContext";
 import FechaInput from "./FechaInput";
-import FirmaCiDiSimulada from "./FirmaCiDiSimulada";
-import { crearDocumento, solicitarFirmas, registrarAccionFirmante, consultarEstadoFirmaDocumento, obtenerContenidoDocumento } from "./firmaDigitalService";
+import { crearDocumento, firmarConPin, obtenerContenidoDocumento } from "./firmaDigitalService";
 import { Alert, CircularProgress, Chip } from "@mui/material";
 import DrawOutlinedIcon from "@mui/icons-material/DrawOutlined";
 import VerifiedIcon from "@mui/icons-material/Verified";
@@ -117,9 +116,9 @@ function TituloModal({ children }) {
   return <Box sx={{ bgcolor: AZUL, color: "#fff", px: 2.25, py: 2, fontSize: 15, fontWeight: 700 }}>{children}</Box>;
 }
 
-function BotonCancelar({ onClick, children = "CANCELAR", sx }) {
+function BotonCancelar({ onClick, children = "CANCELAR", sx, disabled }) {
   return (
-    <Button variant="outlined" onClick={onClick} startIcon={<CancelPresentationIcon sx={{ color: ROJO }} />} sx={{ ...btnSx, color: ROJO, borderColor: "#ef9a9a", "&:hover": { borderColor: ROJO, bgcolor: "#fff5f5" }, ...sx }}>
+    <Button variant="outlined" onClick={onClick} disabled={disabled} startIcon={<CancelPresentationIcon sx={{ color: ROJO }} />} sx={{ ...btnSx, color: ROJO, borderColor: "#ef9a9a", "&:hover": { borderColor: ROJO, bgcolor: "#fff5f5" }, ...sx }}>
       {children}
     </Button>
   );
@@ -266,8 +265,10 @@ export default function ResolucionPage() {
   const inputArchivo = useRef(null);
   const [verProtocolizada, setVerProtocolizada] = useState(false);
   // Firma digital (FirmaCiDi)
-  const [firma, setFirma] = useState(null); // { estado, uuidDocumento, url, mensaje }
-  const [verCidi, setVerCidi] = useState(false);
+  const [firma, setFirma] = useState(null); // { estado: FIRMANDO | FIRMADO, uuidDocumento, firmaDigital }
+  const [modalPin, setModalPin] = useState(false);
+  const [pin, setPin] = useState("");
+  const [errorPin, setErrorPin] = useState("");
   const resRef = useRef(res);
   resRef.current = res;
 
@@ -339,44 +340,40 @@ export default function ResolucionPage() {
   // ── Firma digital remota (FirmaCiDi) ──
   const cuilUsuario = user?.cuil ?? "";
   const nombreDocumento = `Resolución DGRS N° ${res?.pdf?.nro ?? ""}-${res?.pdf?.anio ?? ""}`;
-  const firmaEnCurso = ["ENVIANDO", "PENDIENTE", "CONSULTANDO"].includes(firma?.estado);
+  const firmaEnCurso = firma?.estado === "FIRMANDO";
   const yaFirmada = archivos.some((a) => a.firmado);
 
-  const iniciarFirma = async () => {
-    setFirma({ estado: "ENVIANDO" });
-    // Backend: crearDocumento (PDF de la resolución) + solicitarFirmas (CUIL del protocolizador)
-    const doc = await crearDocumento({ nombreDocumento, cuilCreador: cuilUsuario });
-    await solicitarFirmas({ uuidDocumento: doc.uuidDocumento, firmantes: [cuilUsuario] });
-    setFirma({ estado: "PENDIENTE", uuidDocumento: doc.uuidDocumento, url: doc.urlCompletitudCreacion });
-    setVerCidi(true);
+  // FIRMAR DIGITALMENTE abre el modal que pide el PIN de seguridad de CiDi Nivel 2.
+  const abrirModalPin = () => {
+    setPin("");
+    setErrorPin("");
+    setModalPin(true);
   };
 
-  const consultarFirma = async (uuidDocumento) => {
-    setFirma((f) => ({ ...f, estado: "CONSULTANDO", mensaje: "" }));
-    const [estadoFirma] = await consultarEstadoFirmaDocumento({ uuidDocumento });
-    if (estadoFirma?.IdEstadoFirma === "FIRMADO") {
-      await obtenerContenidoDocumento({ uuidDocumento });
-      const d = new Date(estadoFirma.FechaFirma);
+  // ENVIAR: se crea el documento, se firma con el PIN y vuelve el documento firmado, que se agrega a la lista.
+  const firmarConPinCidi = async () => {
+    if (pin.length !== 4) { setErrorPin("Ingrese los 4 caracteres del PIN de seguridad."); return; }
+    setErrorPin("");
+    setFirma({ estado: "FIRMANDO" });
+    try {
+      // Backend: crearDocumento (PDF de la resolución) + firma con el PIN de CiDi + obtenerContenidoDocumento
+      const doc = await crearDocumento({ nombreDocumento, cuilCreador: cuilUsuario });
+      const firmaCidi = await firmarConPin({ uuidDocumento: doc.uuidDocumento, cuilFirmante: cuilUsuario, pin });
+      await obtenerContenidoDocumento({ uuidDocumento: doc.uuidDocumento });
+      const d = new Date(firmaCidi.FechaFirma);
       const firmaDigital = {
-        uuidDocumento, firmante: nombreUsuario, cuil: cuilUsuario,
+        uuidDocumento: doc.uuidDocumento, firmante: nombreUsuario, cuil: cuilUsuario,
         fecha: formatearFecha(d), hora: d.toLocaleTimeString("es-AR", { hour12: false }),
       };
       actualizar({ ...resRef.current, firmaDigital });
-      setArchivos((prev) => [...prev, { id: uuid(), nombre: `${uuidDocumento}.pdf`, fecha: formatearFecha(d), firmado: firmaDigital }]);
-      setFirma({ estado: "FIRMADO", uuidDocumento, firmaDigital });
-    } else if (estadoFirma?.IdEstadoFirma === "RECHAZADO") {
-      setFirma({ estado: "RECHAZADO", uuidDocumento });
-    } else {
-      setFirma((f) => ({ ...f, estado: "PENDIENTE", mensaje: "La firma sigue pendiente en FirmaCiDi." }));
+      setArchivos((prev) => [...prev, { id: uuid(), nombre: `${doc.uuidDocumento}.pdf`, fecha: formatearFecha(d), firmado: firmaDigital }]);
+      setFirma({ estado: "FIRMADO", uuidDocumento: doc.uuidDocumento, firmaDigital });
+      setModalPin(false);
+      setPin("");
+    } catch (e) {
+      setFirma(null);
+      setErrorPin(e?.message || "No se pudo firmar el documento. Intente nuevamente.");
     }
-  };
-
-  const alTerminarCidi = (accion) => {
-    setVerCidi(false);
-    if (!firma?.uuidDocumento) return;
-    if (accion) registrarAccionFirmante(firma.uuidDocumento, accion);
-    // Al volver a ClicSalud se consulta el estado (en el sistema real, consulta periódica)
-    if (accion) consultarFirma(firma.uuidDocumento);
   };
 
   const quitarArchivo = (a) => {
@@ -648,10 +645,10 @@ export default function ResolucionPage() {
           </Box>
           <Typography sx={{ color: CELESTE, fontWeight: 700, fontSize: 19, mt: 3.5 }}>Resolución</Typography>
           <Typography sx={{ fontWeight: 500, fontSize: 15, mt: 2.5 }}>Firme digitalmente la resolución o adjunte el escaneo de la resolución protocolizada</Typography>
-          <Typography sx={{ fontSize: 11, color: "#616161" }}>La firma digital se realiza en FirmaCiDi. Para adjuntar, las extensiones soportadas son .pdf (hasta 5MB). Máximo 10 documentos</Typography>
+          <Typography sx={{ fontSize: 11, color: "#616161" }}>Para firmar digitalmente se solicita el PIN de seguridad de CiDi Nivel 2. Para adjuntar, las extensiones soportadas son .pdf (hasta 5MB). Máximo 10 documentos</Typography>
           <input ref={inputArchivo} type="file" accept=".pdf,application/pdf" multiple hidden onChange={seleccionarArchivos} />
           <Box sx={{ display: "flex", gap: 1.5, mt: 3 }}>
-            <Button variant="contained" startIcon={firma?.estado === "ENVIANDO" ? <CircularProgress size={14} color="inherit" /> : <DrawOutlinedIcon sx={{ fontSize: 16 }} />} disabled={firmaEnCurso || yaFirmada} onClick={iniciarFirma} sx={{ ...btnSx, bgcolor: PRIMARIO }}>
+            <Button variant="contained" startIcon={<DrawOutlinedIcon sx={{ fontSize: 16 }} />} disabled={firmaEnCurso || yaFirmada} onClick={abrirModalPin} sx={{ ...btnSx, bgcolor: PRIMARIO }}>
               FIRMAR DIGITALMENTE
             </Button>
             <Button variant="outlined" startIcon={<NoteAddOutlinedIcon sx={{ fontSize: 16 }} />} disabled={firmaEnCurso} onClick={() => inputArchivo.current?.click()} sx={{ ...btnSx, textTransform: "none", color: PRIMARIO, borderColor: "#90caf9" }}>
@@ -659,31 +656,9 @@ export default function ResolucionPage() {
             </Button>
           </Box>
           {errorArchivo && <Typography sx={{ color: ROJO, fontSize: 12, mt: 1 }}>{errorArchivo}</Typography>}
-          {firma?.estado === "ENVIANDO" && (
-            <Alert severity="info" sx={{ mt: 2, fontSize: 12.5 }}>Enviando la resolución a FirmaCiDi...</Alert>
-          )}
-          {firma?.estado === "PENDIENTE" && (
-            <Alert severity="warning" sx={{ mt: 2, fontSize: 12.5 }}
-              action={
-                <Box sx={{ display: "flex", gap: 1 }}>
-                  <Button size="small" color="inherit" onClick={() => setVerCidi(true)}>ABRIR FIRMACIDI</Button>
-                  <Button size="small" color="inherit" onClick={() => consultarFirma(firma.uuidDocumento)}>CONSULTAR ESTADO</Button>
-                </Box>
-              }>
-              Firma pendiente. Complete la firma en la pestaña de FirmaCiDi. {firma.mensaje}
-            </Alert>
-          )}
-          {firma?.estado === "CONSULTANDO" && (
-            <Alert severity="info" icon={<CircularProgress size={18} />} sx={{ mt: 2, fontSize: 12.5 }}>Consultando el estado de la firma en FirmaCiDi...</Alert>
-          )}
           {firma?.estado === "FIRMADO" && (
             <Alert severity="success" sx={{ mt: 2, fontSize: 12.5 }}>
               Resolución firmada digitalmente por {firma.firmaDigital.firmante} (CUIL {firma.firmaDigital.cuil}) el {firma.firmaDigital.fecha} a las {firma.firmaDigital.hora} hs. El documento firmado se agregó a la lista.
-            </Alert>
-          )}
-          {firma?.estado === "RECHAZADO" && (
-            <Alert severity="error" sx={{ mt: 2, fontSize: 12.5 }}>
-              La firma fue rechazada en FirmaCiDi. Puede volver a firmar o adjuntar el documento firmado.
             </Alert>
           )}
           {archivos.length > 0 && (
@@ -721,8 +696,32 @@ export default function ResolucionPage() {
         </DialogContent>
       </Dialog>
 
-      {/* ── FirmaCiDi (simulado) ── */}
-      <FirmaCiDiSimulada open={verCidi} url={firma?.url} documento={nombreDocumento} firmante={nombreUsuario} cuil={cuilUsuario} onTerminar={alTerminarCidi} />
+      {/* ── Firma digital: PIN de seguridad de CiDi Nivel 2 ── */}
+      <Dialog open={modalPin} onClose={() => !firmaEnCurso && setModalPin(false)} maxWidth={false} slotProps={{ paper: { sx: { width: 460, borderRadius: "2px" } } }}>
+        <TituloModal>Firma digital</TituloModal>
+        <DialogContent sx={{ px: 3.5, pt: 2, pb: 1.5 }}>
+          <Typography sx={{ fontSize: 14, color: "#212121" }}>
+            Para firmar digitalmente la <b>{nombreDocumento}</b>, ingrese su PIN de seguridad de CiDi Nivel 2.
+          </Typography>
+          <Box component="form" onSubmit={(e) => { e.preventDefault(); if (!firmaEnCurso) firmarConPinCidi(); }} sx={{ display: "flex", justifyContent: "center", mt: 3 }}>
+            <TextField
+              variant="standard" type="password" label="PIN de seguridad *" autoFocus autoComplete="off"
+              value={pin} disabled={firmaEnCurso}
+              onChange={(e) => { setPin(e.target.value.slice(0, 4)); setErrorPin(""); }}
+              error={!!errorPin} helperText={errorPin || "4 caracteres"}
+              slotProps={{ inputLabel: { shrink: true }, htmlInput: { maxLength: 4, style: { letterSpacing: 12, textAlign: "center", fontSize: 20 } } }}
+              sx={{ width: 200 }}
+            />
+          </Box>
+          {firmaEnCurso && (
+            <Alert severity="info" icon={<CircularProgress size={18} />} sx={{ mt: 2.5, fontSize: 12.5 }}>Firmando la resolución...</Alert>
+          )}
+          <Box sx={{ display: "flex", justifyContent: "center", gap: 1, mt: 3 }}>
+            <BotonCancelar onClick={() => setModalPin(false)} disabled={firmaEnCurso} />
+            <Button variant="contained" endIcon={<SendIcon />} disabled={pin.length !== 4 || firmaEnCurso} onClick={firmarConPinCidi} sx={{ ...btnSx, bgcolor: PRIMARIO }}>ENVIAR</Button>
+          </Box>
+        </DialogContent>
+      </Dialog>
 
       {/* ── Confirmación requerida ── */}
       <Dialog open={confirmar} onClose={() => setConfirmar(false)} maxWidth={false} slotProps={{ paper: { sx: { width: 830, borderRadius: "2px" } } }}>

@@ -271,7 +271,7 @@ export default function FormularioHabilitacion() {
 
   const [ultimoGuardado, setUltimoGuardado] = useState(0);
 
-  // GUARDAR solo en Equipamientos › CARGA MANUAL: en IMPORTAR ARCHIVO los equipos se guardan al importar (HU 7.6, criterio 14).
+  // GUARDAR solo en Equipamientos › pestaña EQUIPOS: en IMPORTAR ARCHIVO los equipos se guardan al importar (HU 7.6, criterio 14).
   const mostrarGuardar = activeStep === 6 && (borradorArchivo.estado?.pestana ?? 0) === 0;
 
   const handleGuardar = async () => {
