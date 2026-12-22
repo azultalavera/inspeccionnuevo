@@ -271,7 +271,7 @@ const DialogoAyuda = ({ open, onClose }) => (
         <li>Los equipos nuevos quedan guardados en el trámite al importar. Las filas vacías no se importan ni se cuentan.</li>
         <li>
           La importación solo agrega equipos: no modifica ni elimina los ya cargados. Para corregir o eliminar un equipo, use
-          la pestaña <b>CARGA MANUAL</b>.
+          la pestaña <b>EQUIPOS</b>.
         </li>
         <li>
           Una fila igual a un equipo ya cargado se informa como <b>repetida</b>. Una fila con el mismo número de serie que otro

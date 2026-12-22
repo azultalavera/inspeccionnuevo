@@ -350,11 +350,11 @@ test('en SOLO_EXISTENCIA, la fila se carga si el equipo no está declarado; si y
   r=await procesarArchivo(await archivo(libro),ctx,[pendiente]);
   assert.equal(r.nuevos.length,1);assert.equal(r.nuevos[0].cantidad,12);assert.equal(unidades(r.equiposCargados),12);
   assert.ok(!r.equiposCargados.some((u)=>u.subId==='p1'));
-  // Otra cantidad para el mismo equipo y origen: error, y no cambia lo cargado (se cambia en CARGA MANUAL).
+  // Otra cantidad para el mismo equipo y origen: error, y no cambia lo cargado (se cambia en la pestaña EQUIPOS).
   fila(2,20);
   r=await procesarArchivo(await archivo(libro),ctx,r.equiposCargados);
   assert.deepEqual([r.nuevos.length,r.errores.length,r.repetidos.length],[0,1,0]);
-  assert.equal(r.errores[0].error,'Este equipo ya está declarado en este origen: para cambiar la cantidad, use CARGA MANUAL');
+  assert.equal(r.errores[0].error,'Este equipo ya está declarado en este origen: para cambiar la cantidad, use la pestaña EQUIPOS');
   assert.equal(r.errores[0].campo,'Origen / Tipo de equipo');
   assert.equal(unidades(r.equiposCargados),12);
 });
@@ -528,7 +528,7 @@ test('volver a importar el mismo Excel no edita: lo ya cargado queda repetido', 
   r=await procesarArchivo(await archivo(libro),ctx,r.equiposCargados);
   assert.equal(r.errorArchivo,undefined);
   assert.deepEqual([r.nuevos.length,r.repetidos.length],[0,1]);
-  // Si se cambia un dato y se deja la serie, es un error: no se edita por Excel (se edita en CARGA MANUAL).
+  // Si se cambia un dato y se deja la serie, es un error: no se edita por Excel (se edita en la pestaña EQUIPOS).
   hoja.getRow(2).getCell(7).value='MODELO-NUEVO';
   r=await procesarArchivo(await archivo(libro),ctx,r.equiposCargados);
   assert.deepEqual([r.nuevos.length,r.errores.length],[0,1]);

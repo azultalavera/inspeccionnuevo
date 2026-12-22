@@ -1,7 +1,7 @@
 // Prototipo: importación de equipamientos desde Excel.
 // Genera el Excel informativo, la plantilla (vacía) y el archivo con las filas no procesadas (errores y repetidas),
 // y procesa el archivo que sube el Efector. La importación solo agrega equipos: cada fila
-// se carga como nueva, tiene un error o está repetida. Modificar o quitar equipos se hace en CARGA MANUAL.
+// se carga como nueva, tiene un error o está repetida. Modificar o quitar equipos se hace en la pestaña EQUIPOS.
 // Las reglas siguen el "Informe - Propuesta de importación de equipamientos" (secciones 4.4 a 4.8).
 import { validarDatosUnidad, camposRequeridos, describirRequeridos, unidadTieneDatos, mismosDatosDeUnidad, esDatoVacio } from "../validacionEquipamiento.js";
 
@@ -349,7 +349,7 @@ const hojaDeTexto = (libro, nombre, lineas) => {
 // Guía paso a paso. Va en la hoja INSTRUCCIONES del informativo y de la plantilla.
 const guiaPasoAPaso = () => [
   "GUÍA PASO A PASO PARA IMPORTAR EQUIPAMIENTOS",
-  "El Excel es opcional: puede cargar los equipos en CARGA MANUAL, por Excel o combinar las dos formas. El Excel solo agrega equipos nuevos: para modificar o eliminar un equipo ya cargado, use CARGA MANUAL.",
+  "El Excel es opcional: puede cargar los equipos en la pestaña EQUIPOS, por Excel o combinar las dos formas. El Excel solo agrega equipos nuevos: para modificar o eliminar un equipo ya cargado, use la pestaña EQUIPOS.",
   "1. REVISE SERVICIOS",
   "• En el paso Servicios, declare los servicios, camas y salas reales del establecimiento y presione REVISAR DATOS. De eso depende qué equipamiento se pide en cada origen.",
   "2. DESCARGUE LA PLANTILLA",
@@ -375,7 +375,7 @@ const guiaPasoAPaso = () => [
   "5. COMPLETE LOS EQUIPOS POR CANTIDAD (HOJA SOLO_EXISTENCIA)",
   `• Use una sola fila por origen y tipo de equipo. En CANTIDAD DECLARADA escriba cuántos tiene: un número entero de ${LIMITES.cantidadMin} a ${LIMITES.cantidadMax}. CANTIDAD REQUERIDA es solo informativa.`,
   "• Si escribe el mismo equipo del mismo origen en más de una fila, ninguna de esas filas se carga: todas quedan con error. Déjelo en una sola fila, con la cantidad total.",
-  "• Si ese equipo ya está declarado en ese origen, la fila no se carga y queda con error: para cambiar la cantidad, use CARGA MANUAL.",
+  "• Si ese equipo ya está declarado en ese origen, la fila no se carga y queda con error: para cambiar la cantidad, use la pestaña EQUIPOS.",
   "• Ejemplo: SERVICIO | GUARDIA | CARRO DE PARO COMPLETO | (vacío) | 1 | 2",
   "6. GUARDE EL ARCHIVO",
   `• Presione Archivo > Guardar. Si Excel pregunta el formato, mantenga Libro de Excel (.xlsx); no lo guarde como .xls ni .csv. Máximo ${LIMITES.maxBytes / 1024 / 1024} MB y ${LIMITES.maxFilas} filas con datos, sumando las dos hojas.`,
@@ -390,7 +390,7 @@ const guiaPasoAPaso = () => [
   "• Repetida: en MARCA_MODELO_SERIE, la fila tiene exactamente los mismos datos (tipo de origen, origen, tipo, marca, modelo, serie, condición y PM) que un equipo ya cargado o que otra fila anterior del archivo; se carga la primera y las siguientes quedan repetidas.",
   "• Presione DESCARGAR FILAS NO PROCESADAS: es un Excel con el formato de la plantilla que trae solo las filas con error y las repetidas, con la columna MOTIVO al final y las celdas a corregir en rojo. Corríjalas, guarde el archivo e impórtelo como en el paso 7: la columna MOTIVO se ignora.",
   "• No vuelva a importar el archivo completo: las filas que ya se cargaron quedarían como repetidas.",
-  "• Para modificar o eliminar un equipo ya cargado, o cambiar una cantidad, use CARGA MANUAL.",
+  "• Para modificar o eliminar un equipo ya cargado, o cambiar una cantidad, use la pestaña EQUIPOS.",
   "• Si aparece un aviso en rojo y no se procesó ninguna fila (el archivo no es la plantilla, es de otro trámite o no trae registros), lea el aviso y, si corresponde, descargue una plantilla nueva.",
   "9. CUÁNDO PUEDE CONTINUAR",
   "• SIGUIENTE se habilita cuando todos los orígenes figuran COMPLETO. Las filas que no se cargaron no bloquean el avance por sí mismas: lo que cuenta es lo que falta cargar.",
@@ -770,7 +770,7 @@ const construirLibroPlantilla = async (ctx, { filasMMS = [], filasSE = [], conEr
   return libro;
 };
 
-// La plantilla trae precargado solo lo que falta cargar; los equipos ya cargados se modifican en CARGA MANUAL.
+// La plantilla trae precargado solo lo que falta cargar; los equipos ya cargados se modifican en la pestaña EQUIPOS.
 export const generarPlantilla = async (ctx, equiposCargados = []) => {
   const { mms, se } = filasFaltantes(ctx, equiposCargados);
   return construirLibroPlantilla(ctx, { filasMMS: mms, filasSE: se });
@@ -1106,7 +1106,7 @@ export const procesarArchivo = async (archivo, ctx, equiposActuales) => {
 
   // ── Hoja SOLO_EXISTENCIA ──
   // Cada fila es la cantidad de un equipo en un origen (HU 7.6, criterio 20). Si ese equipo ya está declarado en el
-  // origen, la fila es un error (la cantidad se cambia en CARGA MANUAL). El par origen + equipo (con OTRO, + nombre)
+  // origen, la fila es un error (la cantidad se cambia en la pestaña EQUIPOS). El par origen + equipo (con OTRO, + nombre)
   // no se puede repetir en el archivo: si está en dos o más filas, todas quedan con error y ninguna se carga.
   const claveSE = (d) => {
     const origen = origenDeFila(d);
@@ -1147,7 +1147,7 @@ export const procesarArchivo = async (archivo, ctx, equiposActuales) => {
       : unidadesExtra(cargados, ctx, origen.nombre, nombreEquipo).filter(esUnidadSoloExistencia);
     const conDatos = actuales.filter(unidadConDatos);
     if (conDatos.length) {
-      registrarError(HOJAS.se, fila, ["Este equipo ya está declarado en este origen: para cambiar la cantidad, use CARGA MANUAL"]);
+      registrarError(HOJAS.se, fila, ["Este equipo ya está declarado en este origen: para cambiar la cantidad, use la pestaña EQUIPOS"]);
       continue;
     }
 

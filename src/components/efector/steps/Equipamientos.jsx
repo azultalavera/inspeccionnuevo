@@ -536,7 +536,7 @@ const EquipamientosLabV3 = ({
             "& .MuiTab-root": { minHeight: 40, fontWeight: "bold", fontSize: "0.8rem" },
           }}
         >
-          <Tab label="CARGA MANUAL" />
+          <Tab label="EQUIPOS" />
           <Tab label="IMPORTAR ARCHIVO" />
         </Tabs>
       )}

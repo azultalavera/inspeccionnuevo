@@ -45,6 +45,19 @@ export function registrarAccionFirmante(uuidDocumento, accion) {
   }));
 }
 
+/**
+ * Firma con el PIN de seguridad de CiDi Nivel 2 (4 caracteres) y devuelve la firma del documento.
+ * Simulación: cualquier PIN de 4 caracteres firma. En el sistema real el PIN lo valida CiDi.
+ */
+export async function firmarConPin({ uuidDocumento, cuilFirmante, pin }) {
+  await espera(1200);
+  if (String(pin ?? "").length !== 4) throw new Error("El PIN de seguridad debe tener 4 caracteres.");
+  const doc = documentos.get(uuidDocumento);
+  const firma = { idFirma: uuid(), cuilFirmante, IdEstadoFirma: "FIRMADO", FechaFirma: new Date().toISOString() };
+  doc.firmas = [firma];
+  return firma;
+}
+
 export async function consultarEstadoFirmaDocumento({ uuidDocumento }) {
   await espera(900);
   return documentos.get(uuidDocumento)?.firmas ?? [];
